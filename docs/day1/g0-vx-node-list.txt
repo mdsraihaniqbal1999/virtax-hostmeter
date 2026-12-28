@@ -1,0 +1,18 @@
+# G0 evidence — 2026-12-28T18:57:44Z
+
+$ vx node list
+NAME       KIND     ARCHITECTURE  ADDRESS         MEMBERSHIP  PLACEMENT  HEALTH  BUILD             RULES
+ctl-0      control  x86-64        10.255.255.251                                 14b855de77d891b0  5-13
+ingress-0  ingress  x86-64        10.255.255.250  serving                alive   14b855de77d891b0  5-13
+worker-0   worker   x86-64        10.255.255.249  serving     included   alive   14b855de77d891b0  5-13
+
+$ vx range list
+NAME   USE    BLOCKS         PORTS        HELD
+ports  ports  10.128.0.2/32  30000-32767  1
+hosts  hosts  10.128.0.2/32               1
+
+$ vx machine list
+No machines.
+
+$ vx version
+vx 0.1.25, built from b04059eb6d59dd6b3a74f2d1f6763a46e4064843.

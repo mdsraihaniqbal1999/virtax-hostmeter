@@ -1,0 +1,8 @@
+/target/
+*.db
+*.db-*
+*.db-shm
+*.db-wal
+/run/
+.virtax-state/
+.DS_Store

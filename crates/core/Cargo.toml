@@ -1,0 +1,18 @@
+[package]
+name = "meter-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Pure counting, dedupe, memory-integration and state-time rules for virtax-meter"
+
+[features]
+# Property tests are always compiled; the feature name is kept so the
+# documented `cargo test -p meter-core --features proptest` command works.
+proptest = []
+
+[dependencies]
+serde = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }

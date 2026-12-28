@@ -1,0 +1,7 @@
+[package]
+name = "meter-agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Host-side sampler, /proc and /sys discovery, write-ahead state and spool for virtax-meter"

@@ -1,0 +1,15 @@
+[package]
+name = "virtax-meter-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Single binary CLI for the virtax-meter agent, collector and usage queries"
+
+[[bin]]
+name = "virtax-meter"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true }

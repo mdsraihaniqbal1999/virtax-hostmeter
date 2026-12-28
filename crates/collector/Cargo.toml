@@ -1,0 +1,7 @@
+[package]
+name = "meter-collector"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Idempotent SQLite ledger and HTTP ingest/query API for virtax-meter"

@@ -79,8 +79,12 @@ virtax-hostmeter/
 │       └── tests/cli.rs
 └── docs/
     ├── day1-findings.md                     # answered mapping/memory/state questions
-    ├── day1/{probe.txt,sdk-events.log,…}    # raw captured evidence
+    ├── day1/{probe.txt,sdk-events.log,…}    # raw captured text evidence
+    ├── screenshots/
+    │   ├── README.md                        # index: caption, gate, command shown
+    │   └── NN-<gate>-<subject>.png          # curated screenshots (see plan below)
     ├── results.md                           # measured error table
+    ├── submission.md                        # submission confirmation / links
     └── results/
         ├── tolerances.md                    # thresholds committed BEFORE runs
         ├── run-<seed>.json / run-<seed>.md
@@ -88,6 +92,48 @@ virtax-hostmeter/
         ├── ref-<seed>.json
         └── tamper-<seed>.log
 ```
+
+## Evidence and screenshot capture plan
+
+**Text logs are the primary evidence; screenshots are human-readable proof for the README, video, and judges.** For every experiment, save the raw output to `docs/day1/` or `docs/results/` first, then take a clean screenshot that shows the command and the decisive lines. Never rely on a screenshot alone for a number.
+
+### Where screenshots go
+
+- **Committed repo folder:** `docs/screenshots/` — curated images only.
+- **Naming:** `NN-<gate>-<subject>.png` (zero-padded, e.g. `09-c7-torture-pass.png`).
+- **Index:** update `docs/screenshots/README.md` with the file, gate, command shown, and one-line caption before committing. Link README images with relative paths, e.g. `![Live usage](docs/screenshots/08-c6-live-usage.png)`.
+- **Raw/private captures:** keep in `~/Desktop` or `~/vm-run/screens/` until redacted; copy only approved images into the repo.
+- **Capture on macOS:** `screencapture -i docs/screenshots/<name>.png` (or `Cmd+Shift+4` then move the file). Put the terminal in a large readable font, show the prompt/command, and crop unrelated windows.
+
+**Redaction rule before every commit:** no API keys, bearer tokens, `.virtax-state` contents, `VIRTAX_API_KEY`, SSH private keys, or unrelated personal info may be visible. If a secret appears, retake the screenshot or blur it in Preview. Run `git status --short` and inspect staged images with `git diff --cached --stat` before committing.
+
+### Required and optional screenshots
+
+| File in `docs/screenshots/` | Gate / when | What it must show | Status |
+|---|---|---|---|
+| `00-g0-vx-node-list.png` | G0, after `./virtax-install up` | `vx node list`: `ctl-0`; `worker-0` serving/included/alive; `ingress-0` alive; all same build | **Required** |
+| `01-g0-install-up.png` | G0, right after `virtax-install up` | `Virtax <version> is up!`; note worker/DKMS success. Crop or omit any token/secret lines | Optional (sensitive — redact) |
+| `02-c0-tests-green.png` | C0/C1, on server | `./scripts/dev-check.sh` passing: fmt, clippy, tests | Recommended |
+| `03-c1-core-properties.png` | G1, on server | `cargo test -p meter-core --release` showing unit + property tests green | Recommended |
+| `04-c2-day1-probe.png` | G2, after creating M1/M2 | `probe.sh` / process+tap mapping output: PIDs, VMM cmdline, tap names, ifindex, rx/tx counters | **Required** |
+| `05-c2-known-bytes.png` | G2, during 32 MiB M1→M2 transfer | Before/after tap counters for both machines with the expected ≈32 MiB delta and which counter is guest-send vs guest-receive | **Required** |
+| `06-c3-agent-running.png` | G3, on server | `tail` of agent log with ticks + `state.json` (`epoch`, `seq`) and spool draining | Recommended |
+| `07-c4-dedupe-tests.png` | G4, on server | Retry-storm/concurrency tests passing; optional `--unsafe-disable-dedupe` warning line | Recommended |
+| `08-c6-live-usage.png` | G6, after live M1 load | `virtax-meter usage "$M1"` with nonzero CPU/memory/net/running values (show command and machine ID) | **Required** |
+| `09-c6-usage-json.png` | G6, after the same load | `virtax-meter usage "$M1" --json \| jq` or `curl .../machines/$M1/usage \| jq` matching the plain output | **Required** |
+| `10-c5-hibernate-wake.png` | G5, during 10-round hibernate/wake | Usage before/during/after one round: `hibernated_ms` rises, `running_ms` flat while hibernated, CPU/net flat, no huge delta on wake | **Required** |
+| `11-c7-fork-isolation.png` | G7, after fork M1→M3 | Parent and child usage side by side: child starts from zero and accrues its own totals; parent keeps its totals; PSS split if measured | **Required** |
+| `12-c7-tamper.png` | G7, while guest load runs | Guest-root `scripts/tamper.sh` output plus host `usage`/refmeter showing totals still match | **Required** |
+| `13-c7-torture-pass.png` | G7, after 50-cycle run | Torture summary: seed, cycles, PASS, max errors; agreement with reference meter | **Required** |
+| `14-c7-negctl-fail.png` | G7, dedupe-off control | Negative-control report showing **FAIL by double count** with a visible nonzero difference vs deduped run | **Required** |
+| `15-g8-clean-replay.png` | G8, clean server copy | `./scripts/quickstart.sh` output: two `usage` reads with totals rising; no manual hidden steps | **Required** |
+| `16-g8-repo-public.png` | G8, after pushing | Public GitHub repo page with README rendered and results/screenshot links visible | **Required** |
+| `17-g8-submission-confirmation.png` | G8, after submitting | Submission confirmation with project/URL; redact personal data if needed | **Required** |
+| `18-g8-video-thumbnail.png` | G8, after upload | Video title/thumbnail or unlisted link page showing the ≤3 min upload | Optional |
+
+**Also save text evidence alongside the screenshots:** `docs/day1/probe.txt`, `docs/day1/counters.txt`, `docs/day1/sdk-events.log`, `docs/results/hibernate-wake.log`, `docs/results/tamper-<seed>.log`, `docs/results/run-<seed>.json`, `docs/results/negctl-<seed>.json`, and `docs/results/ref-<seed>.json`. Screenshots should mirror these logs, not replace them.
+
+---
 
 ## Time map (hard gates)
 
@@ -1133,6 +1179,7 @@ Upload (unlisted/YouTube or direct file) and put link in README §10 before subm
 - [ ] Features frozen; `cargo test --workspace`, `./scripts/dev-check.sh` green on server from clean checkout.
 - [ ] README quick start + `scripts/quickstart.sh` replay verified on clean server copy.
 - [ ] Results tables filled from raw runs; `docs/results/`, `docs/day1/`, `docs/day1-findings.md` committed.
+- [ ] All **Required** screenshots in the Evidence plan are in `docs/screenshots/`, indexed in `docs/screenshots/README.md`, redacted, and linked from README where relevant.
 - [ ] No secrets/DB/run outputs tracked; `.gitignore` verified.
 - [ ] Repo public; video ≤ 3 min uploaded and linked; submission filed and confirmation saved.
 - [ ] Final commit + tag pushed.
