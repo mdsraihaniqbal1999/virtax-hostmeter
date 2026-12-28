@@ -5,3 +5,12 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 description = "Host-side sampler, /proc and /sys discovery, write-ahead state and spool for virtax-meter"
+
+[dependencies]
+anyhow = { workspace = true }
+meter-core = { path = "../core" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+clap = { workspace = true }
+tempfile = "3"

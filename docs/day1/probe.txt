@@ -1,0 +1,178 @@
+== date ==
+Mon Dec 28 19:29:12 UTC 2026
+== host ==
+virtax-host.us-central1-a.c.skilled-text-399.internal
+Linux virtax-host.us-central1-a.c.skilled-text-399.internal 7.0.0-1022-gcp #24~24.04.1-Ubuntu SMP PREEMPT Fri Dec 11 00:48:40 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+CLK_TCK=100
+== virtax-vmm processes ==
+--- pid=8914
+cmdline: /usr/local/bin/virtax-vmm --orders /run/virtax/vmm/vmm.18f57fda5841c120.sock --storage /run/virtax/storage/blocks.sock 
+utime=12 stime=9 threads=3 starttime=187414
+cgroup: 0::/system.slice/virtax-worker.service 
+exe: /usr/local/bin/virtax-vmm
+tun fd(s):
+smaps_rollup (selected):
+Rss:                7888 kB
+Pss:                1873 kB
+Pss_Anon:            864 kB
+Pss_File:           1009 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       7024 kB
+Shared_Dirty:          0 kB
+Private_Clean:         0 kB
+Private_Dirty:       864 kB
+--- pid=14836
+cmdline: /usr/local/bin/virtax-vmm --orders /run/virtax/vmm/vmm.18f580a326ce8f5c.sock --storage /run/virtax/storage/blocks.sock 
+utime=328 stime=80 threads=13 starttime=273660
+cgroup: 0::/system.slice/virtax-worker.service 
+exe: /usr/local/bin/virtax-vmm
+tun fd(s):
+  fd 29 -> /dev/net/tun iff:	virtax-x6cf21ec
+smaps_rollup (selected):
+Rss:              125420 kB
+Pss:              113759 kB
+Pss_Anon:           1676 kB
+Pss_File:         112079 kB
+Pss_Shmem:             4 kB
+Shared_Clean:      13780 kB
+Shared_Dirty:       2108 kB
+Private_Clean:      2452 kB
+Private_Dirty:    107080 kB
+--- pid=14895
+cmdline: /usr/local/bin/virtax-vmm --orders /run/virtax/vmm/vmm.18f580a4b9b780c1.sock --storage /run/virtax/storage/blocks.sock 
+utime=139 stime=44 threads=13 starttime=274336
+cgroup: 0::/system.slice/virtax-worker.service 
+exe: /usr/local/bin/virtax-vmm
+tun fd(s):
+  fd 29 -> /dev/net/tun iff:	virtax-xb7fbf67
+smaps_rollup (selected):
+Rss:               27940 kB
+Pss:               14943 kB
+Pss_Anon:           1896 kB
+Pss_File:          13047 kB
+Pss_Shmem:             0 kB
+Shared_Clean:      18664 kB
+Shared_Dirty:        132 kB
+Private_Clean:      1648 kB
+Private_Dirty:      7496 kB
+--- pid=17727
+cmdline: /usr/local/bin/virtax-vmm --orders /run/virtax/vmm/vmm.18f580d6e008f24c.sock --storage /run/virtax/storage/blocks.sock 
+utime=128 stime=42 threads=13 starttime=295875
+cgroup: 0::/system.slice/virtax-worker.service 
+exe: /usr/local/bin/virtax-vmm
+tun fd(s):
+  fd 29 -> /dev/net/tun iff:	virtax-x91d2dbd
+smaps_rollup (selected):
+Rss:               24760 kB
+Pss:               11848 kB
+Pss_Anon:           1624 kB
+Pss_File:          10224 kB
+Pss_Shmem:             0 kB
+Shared_Clean:      18472 kB
+Shared_Dirty:        220 kB
+Private_Clean:       536 kB
+Private_Dirty:      5532 kB
+--- pid=18012
+cmdline: /usr/local/bin/virtax-vmm --orders /run/virtax/vmm/vmm.18f580e2045c2aef.sock --storage /run/virtax/storage/blocks.sock 
+utime=4 stime=4 threads=3 starttime=300661
+cgroup: 0::/system.slice/virtax-worker.service 
+exe: /usr/local/bin/virtax-vmm
+tun fd(s):
+smaps_rollup (selected):
+Rss:                7980 kB
+Pss:                1871 kB
+Pss_Anon:            836 kB
+Pss_File:           1035 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       7144 kB
+Shared_Dirty:          0 kB
+Private_Clean:         0 kB
+Private_Dirty:       836 kB
+== worker tap -> machine journal lines ==
+[2m2026-12-28T19:11:04.361186Z[0m [32m INFO[0m [1mvirtax.machine[0m[1m{[0m[3motel.name[0m[2m=[0m"virtax.machine.start" [3mvirtax.machine.id[0m[2m=[0mmch_9eb5857f020203808e05 [3mvirtax.raft.position[0m[2m=[0m49[1m}[0m[2m:[0m [2mvirtax_network::network[0m[2m:[0m the tap carries its net [3mtap[0m[2m=[0mvirtax-xb7fbf67 [3mindex[0m[2m=[0m6 [3mscope[0m[2m=[0mCluster [3maddress[0m[2m=[0m10.64.0.2 [3mmade[0m[2m=[0mtrue [3mmade_us[0m[2m=[0m5758 [3mnetlink_us[0m[2m=[0m7044 [3mattach_us[0m[2m=[0m4034
+[2m2026-12-28T19:11:11.140115Z[0m [32m INFO[0m [1mvirtax.machine[0m[1m{[0m[3motel.name[0m[2m=[0m"virtax.machine.start" [3mvirtax.machine.id[0m[2m=[0mmch_699f7dc83a80252c3bf8 [3mvirtax.raft.position[0m[2m=[0m53[1m}[0m[2m:[0m [2mvirtax_network::network[0m[2m:[0m the tap carries its net [3mtap[0m[2m=[0mvirtax-x6cf21ec [3mindex[0m[2m=[0m7 [3mscope[0m[2m=[0mCluster [3maddress[0m[2m=[0m10.64.0.3 [3mmade[0m[2m=[0mtrue [3mmade_us[0m[2m=[0m5600 [3mnetlink_us[0m[2m=[0m5566 [3mattach_us[0m[2m=[0m3542
+[2m2026-12-28T19:14:35.005593Z[0m [32m INFO[0m [1mvirtax.machine[0m[1m{[0m[3motel.name[0m[2m=[0m"virtax.machine.hibernate" [3mvirtax.machine.id[0m[2m=[0mmch_9eb5857f020203808e05 [3mvirtax.raft.position[0m[2m=[0m61[1m}[0m[2m:[0m [2mvirtax_network::network[0m[2m:[0m the tap is gone [3mtap[0m[2m=[0mvirtax-xb7fbf67
+[2m2026-12-28T19:14:46.568098Z[0m [32m INFO[0m [1mvirtax.machine[0m[1m{[0m[3motel.name[0m[2m=[0m"virtax.machine.carry_on" [3mvirtax.machine.id[0m[2m=[0mmch_9eb5857f020203808e05 [3mvirtax.point.id[0m[2m=[0mmch_9eb5857f020203808e05.18f580d3fbe35a9c [3mvirtax.raft.position[0m[2m=[0m76[1m}[0m[2m:[0m [2mvirtax_network::network[0m[2m:[0m the tap carries its net [3mtap[0m[2m=[0mvirtax-xb7fbf67 [3mindex[0m[2m=[0m8 [3mscope[0m[2m=[0mCluster [3maddress[0m[2m=[0m10.64.0.2 [3mmade[0m[2m=[0mtrue [3mmade_us[0m[2m=[0m7795 [3mnetlink_us[0m[2m=[0m5238 [3mattach_us[0m[2m=[0m3206
+[2m2026-12-28T19:15:34.413101Z[0m [32m INFO[0m [1mvirtax.machine[0m[1m{[0m[3motel.name[0m[2m=[0m"virtax.machine.carry_on" [3mvirtax.machine.id[0m[2m=[0mmch_94f56446a7683673b558 [3mvirtax.point.id[0m[2m=[0mpnt_d096baeb86e246bb9c0c [3mvirtax.raft.position[0m[2m=[0m94[1m}[0m[2m:[0m [2mvirtax_network::network[0m[2m:[0m the tap carries its net [3mtap[0m[2m=[0mvirtax-x91d2dbd [3mindex[0m[2m=[0m9 [3mscope[0m[2m=[0mCluster [3maddress[0m[2m=[0m10.64.0.4 [3mmade[0m[2m=[0mtrue [3mmade_us[0m[2m=[0m4356 [3mnetlink_us[0m[2m=[0m3382 [3mattach_us[0m[2m=[0m2447
+== links ==
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000\    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00 promiscuity 0  allmulti 0 minmtu 0 maxmtu 0 addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 
+2: ens4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1460 qdisc mq state UP mode DEFAULT group default qlen 1000\    link/ether 42:01:0a:80:00:02 brd ff:ff:ff:ff:ff:ff promiscuity 0  allmulti 0 minmtu 68 maxmtu 65535 addrgenmode eui64 numtxqueues 2 numrxqueues 2 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 parentbus virtio parentdev virtio1 \    altname enp0s4
+3: vx-ing@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000\    link/ether ea:99:25:b6:62:8e brd ff:ff:ff:ff:ff:ff link-netns vx-ingress promiscuity 0  allmulti 0 minmtu 68 maxmtu 65535 \    veth addrgenmode eui64 numtxqueues 2 numrxqueues 2 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 
+4: virtax-net-tun: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 65465 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000\    link/ether 9e:fb:11:4e:e0:ff brd ff:ff:ff:ff:ff:ff promiscuity 0  allmulti 0 minmtu 68 maxmtu 65465 \    geneve external id 0 ttl auto dstport 6082 udp6zerocsumrx addrgenmode none numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 
+5: virtax-net0: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000\    link/ether 02:00:0a:40:00:01 brd ff:ff:ff:ff:ff:ff promiscuity 0  allmulti 0 minmtu 0 maxmtu 0 \    dummy addrgenmode none numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 
+7: virtax-x6cf21ec: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc mq state UP mode DEFAULT group default qlen 1000\    link/ether 02:00:0a:40:00:01 brd ff:ff:ff:ff:ff:ff promiscuity 0  allmulti 0 minmtu 68 maxmtu 65521 \    tun type tap pi off vnet_hdr on multi_queue numqueues 1 numdisabled 0 persist on addrgenmode none numtxqueues 256 numrxqueues 256 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 
+8: virtax-xb7fbf67: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc mq state UP mode DEFAULT group default qlen 1000\    link/ether 02:00:0a:40:00:01 brd ff:ff:ff:ff:ff:ff promiscuity 0  allmulti 0 minmtu 68 maxmtu 65521 \    tun type tap pi off vnet_hdr on multi_queue numqueues 1 numdisabled 0 persist on addrgenmode none numtxqueues 256 numrxqueues 256 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 
+9: virtax-x91d2dbd: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc mq state UP mode DEFAULT group default qlen 1000\    link/ether 02:00:0a:40:00:01 brd ff:ff:ff:ff:ff:ff promiscuity 0  allmulti 0 minmtu 68 maxmtu 65521 \    tun type tap pi off vnet_hdr on multi_queue numqueues 1 numdisabled 0 persist on addrgenmode none numtxqueues 256 numrxqueues 256 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 
+== net counters ==
+ens4 ifindex=2 rx=560609435 tx=4562285
+lo ifindex=1 rx=7635500 tx=7635500
+virtax-net-tun ifindex=4 rx=0 tx=0
+virtax-net0 ifindex=5 rx=0 tx=0
+virtax-x6cf21ec ifindex=7 rx=2296 tx=101040
+virtax-x91d2dbd ifindex=9 rx=1046 tx=0
+virtax-xb7fbf67 ifindex=8 rx=210 tx=0
+vx-ing ifindex=3 rx=2310514 tx=5240237
+== addresses/routes ==
+lo               UNKNOWN        127.0.0.1/8 
+ens4             UP             10.128.0.2/32 metric 100 
+vx-ing@if2       UP             10.255.255.249/29 10.255.255.251/29 
+virtax-net0      UNKNOWN        10.64.0.1/32 
+default via 10.128.0.1 dev ens4 proto dhcp src 10.128.0.2 metric 100 
+10.64.0.2 dev virtax-net0 proto 157 scope link src 10.255.255.249 
+10.64.0.3 dev virtax-net0 proto 157 scope link src 10.255.255.249 
+10.64.0.4 dev virtax-net0 proto 157 scope link src 10.255.255.249 
+10.128.0.1 dev ens4 proto dhcp scope link src 10.128.0.2 metric 100 
+10.255.255.248/29 dev vx-ing proto kernel scope link src 10.255.255.249 
+169.254.169.254 via 10.128.0.1 dev ens4 proto dhcp src 10.128.0.2 metric 100 
+== tc ingress filters on taps ==
+-- virtax-x6cf21ec
+-- virtax-x91d2dbd
+-- virtax-xb7fbf67
+== bpf pinned tree ==
+total 0
+drwxr-xr-x 4 root root 0 Dec 28 18:56 .
+drwx-----T 5 root root 0 Dec 28 18:57 ..
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_ANSWERED_FROM
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_ANSWERS
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_BY_MADE
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_BY_NODES
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_CONFIG
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_DIRECTLY
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_EGRESS
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_FABRIC
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_FLOWS
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_HOSTS
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_LEFT
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_NDEVS
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_NETS
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_NODES
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_NSCOPE
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_OPENED
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_POINTED
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_RANGES
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_SCOPES
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_SEEN
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_SEGRESS
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_SERVICES
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_SNETS
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_SSEEN
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_STAPS
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_TAPS
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_TRACE
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_UNDER
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_WIDE
+-rw------- 1 root root 0 Dec 28 18:56 VIRTAX_WIDE_N
+-rw------- 1 root root 0 Dec 28 18:56 fabric_endpoints
+-rw------- 1 root root 0 Dec 28 18:56 fabric_learned
+-rw------- 1 root root 0 Dec 28 18:56 from_other_hosts
+-rw------- 1 root root 0 Dec 28 18:56 from_this_host
+drwxr-xr-x 2 root root 0 Dec 28 18:56 names
+drwxr-xr-x 2 root root 0 Dec 28 19:15 taps
+(sysfs tap counters were sufficient on day one; bpftool fallback not needed)
+== modules ==
+ip6_udp_tunnel         16384  1 geneve
+udp_tunnel             32768  1 geneve
+kvm_intel             540672  6
+virtax_host           294912  3
+kvm                  1515520  1 kvm_intel
+irqbypass              12288  1 kvm

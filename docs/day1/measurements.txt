@@ -1,0 +1,96 @@
+Day-one measurements — 2026-12-28 19:10–19:16 UTC
+Host: virtax-worker (GCP n2-standard-2, Ubuntu 24.04.5, kernel 7.0.0-1022-gcp)
+virtax: 0.1.25; guest kernel 6.18.66; CLK_TCK=100
+
+LAB
+net  = net_1ad5293323d5bb5db69a (meter-lab)
+boot1= dsk_eed9f6e6ffa88b20f3fe (alpine:3.20)
+boot2= dsk_247762f59bbad2a37a7e (alpine:3.20)
+M1   = mch_9eb5857f020203808e05 meter-m1 10.64.0.2
+M2   = mch_699f7dc83a80252c3bf8 meter-m2 10.64.0.3
+M3   = mch_94f56446a7683673b558 meter-m3 10.64.0.4 (fork of M1)
+point= pnt_d096baeb86e246bb9c0c meter-point-m1
+
+MAPPING BEFORE HIBERNATE
+M1: tap virtax-xb7fbf67 ifindex 6 -> VMM pid 8923 (starttime 187417) fdinfo iff
+M2: tap virtax-x6cf21ec ifindex 7 -> VMM pid 14836 (starttime 273660) fdinfo iff
+spares: pid 8914 starttime 187414 (no tun fd), pid 14895 starttime 274336 (no tun fd initially)
+worker pid 8802 cmdline also mentions --vmm /usr/local/bin/virtax-vmm (must filter argv[0])
+
+NETWORK TEST: 100,000 payload bytes over TCP from M1 to M2
+command: dd if=/dev/zero bs=1000 count=100 2>/dev/null | nc -w 5 10.64.0.3 9000
+before:
+  virtax-xb7fbf67 (M1) rx_bytes=1046  tx_bytes=0      rx_packets=13 tx_packets=0
+  virtax-x6cf21ec (M2) rx_bytes=1046  tx_bytes=0      rx_packets=13 tx_packets=0
+after:
+  virtax-xb7fbf67 (M1) rx_bytes=102086 tx_bytes=1040  rx_packets=29 tx_packets=16
+  virtax-x6cf21ec (M2) rx_bytes=2086   tx_bytes=101040 rx_packets=29 tx_packets=16
+deltas:
+  M1 host rx +101040 (guest send = machine TX), host tx +1040 (ACGs = machine RX)
+  M2 host rx +1040 (ACKs = machine TX), host tx +101040 (guest receive = machine RX)
+conclusion: machine_rx = host_tap.tx_bytes; machine_tx = host_tap.rx_bytes
+overhead: 101040 / 100000 = +1.04% L2/TCP/IP headers
+
+CPU TEST (M1 VMM pid 8923, /proc/8923/stat fields 14 15)
+before burn: utime=173 stime=38 starttime=187417
+guest command: timeout 3 yes > /dev/null
+after burn +1s settle: utime=475 stime=38 starttime=187417
+delta: +302 ticks = 3.02 s at CLK_TCK=100
+cgroup: all VMMs in 0::/system.slice/virtax-worker.service (no per-VMM cgroup)
+cgroup cpu.stat at check: usage_usec 11525306 (aggregate worker service, not per VMM)
+
+MEMORY TEST (M1 VMM pid 8923, smaps_rollup)
+idle:
+  Rss 125760 kB, Pss 114233 kB, Pss_Anon 1636 kB, Pss_File 112593 kB
+guest command: dd if=/dev/zero of=/dev/shm/blob bs=1M count=200
+  guest free -m: total 964 used 30 shared 200
+after:
+  Rss 327016 kB, Pss 315485 kB, Pss_Anon 1648 kB, Pss_File 313833 kB
+  delta Pss +201252 kB (~200 MB), delta Rss +201256 kB
+after rm /dev/shm/blob:
+  Rss 136552 kB, Pss 125017 kB, Pss_Anon 1648 kB, Pss_File 123365 kB
+conclusion: VMM PSS tracks guest RAM allocation; use total Pss (Pss_File dominates on kernel 7.0)
+
+HIBERNATE M1 (pid 8923 / tap xb7fbf67 ifindex 6)
+hibernate_start 2026-12-28T19:14:33Z, done 2026-12-28T19:14:35Z
+vx machine hibernate --wait --json -> {"machine":"mch_9eb5857f020203808e05","phase":"hibernated"}
+vx list: phase=hibernated on=null
+journal: a vmm is ended pid=8923 socket=/run/virtax/vmm/vmm.18f57fda5a0973e8.sock
+journal: the tap is gone tap=virtax-xb7fbf67
+alive VMMs after: 8914 (spare), 14836 (M2), 14895 (spare)
+taps after: virtax-x6cf21ec only
+
+WAKE M1
+wake_start 19:14:45Z, done 19:14:48Z
+vx -> {"machine":"mch_9eb5857f020203808e05","on":"worker-0","phase":"running"}
+tap->vmm after: 14836 iff virtax-x6cf21ec; 14895 iff virtax-xb7fbf67
+taps after: virtax-xb7fbf67 ifindex=8 rx=0 tx=0; virtax-x6cf21ec ifindex=7 rx=2086 tx=101040
+journal: spare vmm started socket=/run/virtax/vmm/vmm.18f580d6e008f24c.sock
+journal: the tap carries its net tap=virtax-xb7fbf67 index=8 address=10.64.0.2
+guest process alive after wake: pid1 sh -c 'while :; do sleep 3600; done', pid2 sleep 3600
+conclusion: same tap name reused, new ifindex, new VMM PID (promoted spare), counters reset
+
+PAUSE/RESUME M3 (later, after fork)
+pause -> phase paused, on=worker-0; pid 17727 and tap virtax-x91d2dbd ifindex 9 unchanged
+resume -> phase running; same pid/tap/ifindex; no new generation
+
+FORK M1 -> M3
+capture_start 19:15:15Z, done 19:15:16Z
+point pnt_d096baeb86e246bb9c0c ready=true, frozen boot disk dsk_cb9b5851ffe9880ffa52
+direct create from frozen disk -> failure conflict: "a frozen disk can be copied, and no machine can have it as a block: copy it and give the copy"
+disk copy -> dsk_710fe76afa1e2c194902 (meter-boot3), wait ready
+create without --net -> failure conflict: "the devices do not line up with the point the machine is to start from"
+create with --net eth0=<net> -> M3 mch_94f56446a7683673b558, address 10.64.0.4
+fork_start 19:15:28Z (failed attempt), successful at 19:15:34Z
+journal: mch_94f5... the tap carries its net tap=virtax-x91d2dbd index=9 address=10.64.0.4
+VMM pid 17727 (starttime 295875) iff virtax-x91d2dbd; new spare pid 18012 (starttime 300661, no tun)
+M1 unchanged: mch_9eb5... pid 14895 tap xb7fbf67 ifindex 8
+M2 unchanged: mch_699f... pid 14836 tap x6cf21ec ifindex 7
+PSS after fork/capture: pid 14836 113762 kB, pid 14895 13818 kB, pid 17727 10330 kB, spare 18012 1635 kB
+  (capture/restore leaves restored guest RAM lazily resident; each machine reports its own VMM PSS)
+
+FINAL MAPPING AFTER PROBE
+M1 mch_9eb5857f020203808e05 -> VMM 14895 -> tap virtax-xb7fbf67 ifindex 8
+M2 mch_699f7dc83a80252c3bf8 -> VMM 14836 -> tap virtax-x6cf21ec ifindex 7
+M3 mch_94f56446a7683673b558 -> VMM 17727 -> tap virtax-x91d2dbd ifindex 9
+spares: 8914, 18012

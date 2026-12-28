@@ -102,22 +102,27 @@ Why this is different from other metering entries:
 | **API and command** | `GET /machines/{id}/usage`, `virtax-meter usage <machine>` | Keeping it small |
 | **Torture test** | Randomly hibernates, wakes, forks and kills the agent, then checks totals | Knowing the right answer to compare with |
 
-### What is read on the host (verify on day one)
+### What is read on the host (verified on day one, 28 Dec 2026)
 
-| Metric | Source | Notes |
+Full evidence is in [`docs/day1-findings.md`](./docs/day1-findings.md) and raw captures in `docs/day1/`.
+
+| Metric | Source | Verified behaviour |
 |---|---|---|
-| CPU time | `/proc/<pid>/stat` fields `utime+stime` (clock ticks, usually 100 Hz ⇒ 10 ms resolution), or `cpu.stat usage_usec` if virtax puts each VMM in its own cgroup | Prefer cgroup if present (ns resolution); fall back to `/proc`. Process-level stat covers all threads. |
-| Memory | `/proc/<pid>/smaps_rollup` → `Pss` (preferred) or `Rss` fallback | **PSS splits shared/COW pages proportionally**, which matters for forks. VMM resident memory is host cost attributed to the machine, not guest "used memory". |
-| Network bytes | Host-side tap for each machine net device — start with `/sys/class/net/<if>/statistics/{rx,tx}_bytes`, fall back to tc/eBPF counters — keyed **per device** | Per-device keys so a newly created device is a new source starting from zero. Docs say each net device is a tap with an eBPF program; confirm on day one that sysfs counts redirected traffic and record rx/tx direction. Multiple devices per machine are summed in the ledger. |
-| Process identity | `pid` + `starttime` (`/proc/<pid>/stat` field 22) | Same pid reused later is a different generation. |
-| Tap identity | `ifindex` + name | New tap = new source generation. |
-| Machine state | Rust SDK (`virtax` crate): cluster event stream (`client.events().watch`, `machine.watch()`), with phase polling as reconciliation fallback, plus VMM process presence | Machine phases include stopped, running, paused, hibernated (and moving). Confirm which phases map to running vs hibernated vs unobserved, and whether hibernate removes the VMM process. |
+| CPU time | `/proc/<pid>/stat` fields `utime+stime` (14+15) × 10 ms at `CLK_TCK=100` | A 3 s guest busy loop moved the VMM's `utime` by +302 ticks (3.02 s). All VMMs share the worker's cgroup, so `/proc/<pid>/stat` is the per-VMM source. |
+| Memory | `/proc/<pid>/smaps_rollup` → total `Pss:` (preferred), `Rss` fallback | Writing 200 MB to guest `/dev/shm` raised host VMM PSS from 114,233 kB to 315,485 kB (+201,252 kB). On kernel 7.0 most guest RAM appears in `Pss_File`, so use total `Pss`, not `Pss_Anon`. A capture/fork leaves restored memory lazily resident, so each VMM reports its own smaller baseline. |
+| Network bytes | Host tap `/sys/class/net/<tap>/statistics/{rx,tx}_bytes`, keyed **per device** | A known 100,000-byte TCP send from M1 to M2 added 101,040 bytes to M2's host-tap `tx` and 1,040 ACK bytes to M1's `rx`. **Host `rx` = machine TX (guest send); host `tx` = machine RX (guest receive).** Sysfs counted it; no eBPF fallback was needed. Counters reset when a tap is recreated. |
+| Process identity | `pid` + `starttime` (`/proc/<pid>/stat` field 22) | Hibernate exits the VMM; wake promotes a spare with a new PID. PID reuse with a new starttime is a new generation. |
+| Tap identity | `ifindex` + tap name | Hibernate removes the tap; wake reuses the same name with a new ifindex and counters reset to zero. |
+| Tap → machine mapping | Worker journal (`journalctl -u virtax-worker`): `the tap carries its net tap=virtax-x...` inside the `virtax.machine.id=mch_...` span binds the tap; `the tap is gone tap=...` retires it | VMM → tap is read from `/proc/<pid>/fdinfo/<fd>` `iff: virtax-x...` for the VMM's `/dev/net/tun` fd. VMMs with no tap fd are pre-started spares and are never counted. |
+| Machine state | `vx machine list --json` phase polling (1 s reconciliation) | Observed phases: `running`, `paused`, `hibernated`, `stopped`. `running` and `paused` map to `Running` (paused keeps VMM, tap and resident memory); `hibernated` maps to `Hibernated`; other phases map to `Unknown`/unobserved. The event stream remains a possible future improvement; polling is verified. |
 
-> **Open questions to settle on 27–28 Dec before writing counting code:**
-> 1. How exactly does a `virtax-vmm` process expose its machine ID (cmdline? env? cgroup? API mapping)?
-> 2. Where are a machine's host-side network byte counters and how do they map to the machine ID? Docs say each net device is a tap with an eBPF program on it — test `/sys/class/net/<tap>/statistics`, `ip -d link`, tc/eBPF maps and the VMM's file descriptors, and record rx/tx direction.
-> 3. Does PSS/RSS of the VMM reflect what the machine actually uses? How does it behave across fork (shared point memory), hibernate, wake and put-away?
-> 4. Do cluster events (`machine.watch()`) deliver every phase transition, and what resume/ordering guarantees do they give? Otherwise fall back to polling.
+> **Day-one mapping rule (implemented in `meter-agent`):**
+> 1. Find `virtax-vmm` processes by `argv[0]` basename (not substring — the worker's argv also mentions `virtax-vmm`).
+> 2. Read `iff:` from their `/proc/<pid>/fdinfo/*` entries; a VMM with no `iff:` is a spare.
+> 3. Map each tap to `virtax.machine.id` using the worker journal lines above (ANSI escapes stripped).
+> 4. Join with machine phases from `vx machine list --json`; report any VMM/tap that does not resolve uniquely as `unmapped_pids` / `unmapped_taps` rather than dropping or guessing it.
+>
+> On the worker host, `vx` is not part of the server install: install the Linux client with `install-vx.sh` (to `~/.local/bin/vx`) and provide `VIRTAX_API` + `VIRTAX_API_KEY` (e.g. `VIRTAX_API=10.128.0.2` locally on the worker). The agent's `--vx-bin` flag selects the binary.
 
 ---
 
@@ -409,7 +414,9 @@ Being explicit about this is part of the success criteria. This list will be upd
 
 - **Memory means host-attributed resident memory, not guest "used" memory.** PSS counts shared pages proportionally; VMM overhead and page cache are included; swapped/ballooned pages are not resident. Good for chargeback, not a guest-internal memory report.
 - **Sub-5 s memory spikes can be missed** and memory integration is sampled, not exact. CPU and network counters are cumulative, so between samples they are exact; only the tail on process/hibernate/crash is lost (≤ ≈ 5 s per event, itemised in `losses`).
-- **State transition resolution depends on the virtax event stream** (via `virtax` Rust SDK), with 1 s polling as reconciliation fallback. Measure and publish the actual transition error on day one.
+- **State transitions are verified from `vx machine list --json` polling**; the Rust SDK event stream was not required for day-one mapping and has not yet been latency-tested. Polling every 1 s is the documented fallback, so transition bounds depend on that poll interval.
+- **Tap mapping depends on the worker journal.** The agent reads tap-to-machine bindings from `journalctl -u virtax-worker`; if the journal is cleared while a tap is alive, that tap is reported as unmapped rather than guessed. A cursor-based reader or control-plane mapping API would be the production hardening.
+- **Paused machines count as running.** Pause keeps the VMM, tap and resident memory on the worker while freezing guest execution; CPU/network simply stay flat, while memory and running time continue.
 - **Single-worker guarantees only.** Multi-worker, wake-on-another-server and live move are designed for (all keys are by `machine_id`; agent epoch/gen rules handle a source appearing on a new worker) but are **not tested** in this hackathon unless time remains. Live move is a stretch goal.
 - **Fork shared-memory fairness depends on PSS**; RSS fallback can double-count shared COW pages.
 - **Not hardened against a malicious host root.** The threat model is a malicious guest; the host and collector are trusted.

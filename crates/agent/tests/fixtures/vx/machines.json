@@ -1,0 +1,160 @@
+{
+  "machines": [
+    {
+      "id": "mch_9eb5857f020203808e05",
+      "inside": {
+        "args": [
+          "sh",
+          "-c",
+          "while :; do sleep 3600; done"
+        ],
+        "command": [],
+        "env": {
+          "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        },
+        "envFrom": [],
+        "files": [],
+        "services": [],
+        "workdir": "/"
+      },
+      "labels": {},
+      "made": "2026-12-28T19:11:04.321875022Z",
+      "name": "meter-m1",
+      "needs": {
+        "architecture": "x86-64"
+      },
+      "on": "worker-0",
+      "phase": "running",
+      "shape": {
+        "cpus": 1,
+        "devices": [
+          {
+            "disk": "dsk_eed9f6e6ffa88b20f3fe",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "address": "10.64.0.2",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_1ad5293323d5bb5db69a"
+          }
+        ],
+        "kind": "oci",
+        "memory": 1073741824,
+        "most": {
+          "cpus": 1,
+          "memory": 1073741824
+        }
+      },
+      "tags": [],
+      "wanted": "running"
+    },
+    {
+      "id": "mch_699f7dc83a80252c3bf8",
+      "inside": {
+        "args": [
+          "sh",
+          "-c",
+          "while true; do nc -l -p 9000 > /dev/null; done"
+        ],
+        "command": [],
+        "env": {
+          "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        },
+        "envFrom": [],
+        "files": [],
+        "services": [],
+        "workdir": "/"
+      },
+      "labels": {},
+      "made": "2026-12-28T19:11:11.099143201Z",
+      "name": "meter-m2",
+      "needs": {
+        "architecture": "x86-64"
+      },
+      "on": "worker-0",
+      "phase": "running",
+      "shape": {
+        "cpus": 1,
+        "devices": [
+          {
+            "disk": "dsk_247762f59bbad2a37a7e",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "address": "10.64.0.3",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_1ad5293323d5bb5db69a"
+          }
+        ],
+        "kind": "oci",
+        "memory": 1073741824,
+        "most": {
+          "cpus": 1,
+          "memory": 1073741824
+        }
+      },
+      "tags": [],
+      "wanted": "running"
+    },
+    {
+      "id": "mch_94f56446a7683673b558",
+      "inside": {
+        "args": [
+          "sh",
+          "-c",
+          "while :; do sleep 3600; done"
+        ],
+        "command": [],
+        "env": {
+          "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        },
+        "envFrom": [],
+        "files": [],
+        "services": [],
+        "workdir": "/"
+      },
+      "labels": {},
+      "made": "2026-12-28T19:15:34.372182556Z",
+      "name": "meter-m3",
+      "needs": {
+        "architecture": "x86-64"
+      },
+      "on": "worker-0",
+      "phase": "running",
+      "shape": {
+        "cpus": 1,
+        "devices": [
+          {
+            "disk": "dsk_710fe76afa1e2c194902",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "address": "10.64.0.4",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_1ad5293323d5bb5db69a"
+          }
+        ],
+        "kind": "oci",
+        "memory": 1073741824,
+        "most": {
+          "cpus": 1,
+          "memory": 1073741824
+        }
+      },
+      "tags": [],
+      "wanted": "running"
+    }
+  ]
+}

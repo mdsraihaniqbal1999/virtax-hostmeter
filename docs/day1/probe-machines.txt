@@ -1,0 +1,45 @@
+machine_id=mch_9eb5857f020203808e05
+name=meter-m1
+phase=running
+state=running
+worker=worker-0
+process pid=14895 gen=pid=14895,start=274336 cpu_ticks=187 cpu_ns=1870000000 pss_bytes=15306752 rss_bytes=28614656 pss_fallback=false taps=virtax-xb7fbf67
+tap name=virtax-xb7fbf67 gen=if=8,name=virtax-xb7fbf67 ifindex=8 host_rx_bytes=210 host_tx_bytes=0 machine_rx_bytes=0 machine_tx_bytes=210
+readings:
+  kind=cpu key=pid=14895 gen=pid=14895,start=274336 value=1870000000
+  kind=mem key=pid=14895 gen=pid=14895,start=274336 value=15306752
+  kind=net key=rx:virtax-xb7fbf67 gen=if=8,name=virtax-xb7fbf67 value=0
+  kind=net key=tx:virtax-xb7fbf67 gen=if=8,name=virtax-xb7fbf67 value=210
+spare_pids=[8914, 18012]
+unmapped_pids=[]
+unmapped_taps=[]
+machine_id=mch_699f7dc83a80252c3bf8
+name=meter-m2
+phase=running
+state=running
+worker=worker-0
+process pid=14836 gen=pid=14836,start=273660 cpu_ticks=412 cpu_ns=4120000000 pss_bytes=116490240 rss_bytes=128430080 pss_fallback=false taps=virtax-x6cf21ec
+tap name=virtax-x6cf21ec gen=if=7,name=virtax-x6cf21ec ifindex=7 host_rx_bytes=2296 host_tx_bytes=101040 machine_rx_bytes=101040 machine_tx_bytes=2296
+readings:
+  kind=cpu key=pid=14836 gen=pid=14836,start=273660 value=4120000000
+  kind=mem key=pid=14836 gen=pid=14836,start=273660 value=116490240
+  kind=net key=rx:virtax-x6cf21ec gen=if=7,name=virtax-x6cf21ec value=101040
+  kind=net key=tx:virtax-x6cf21ec gen=if=7,name=virtax-x6cf21ec value=2296
+spare_pids=[8914, 18012]
+unmapped_pids=[]
+unmapped_taps=[]
+machine_id=mch_94f56446a7683673b558
+name=meter-m3
+phase=running
+state=running
+worker=worker-0
+process pid=17727 gen=pid=17727,start=295875 cpu_ticks=174 cpu_ns=1740000000 pss_bytes=12133376 rss_bytes=25354240 pss_fallback=false taps=virtax-x91d2dbd
+tap name=virtax-x91d2dbd gen=if=9,name=virtax-x91d2dbd ifindex=9 host_rx_bytes=1046 host_tx_bytes=0 machine_rx_bytes=0 machine_tx_bytes=1046
+readings:
+  kind=cpu key=pid=17727 gen=pid=17727,start=295875 value=1740000000
+  kind=mem key=pid=17727 gen=pid=17727,start=295875 value=12133376
+  kind=net key=rx:virtax-x91d2dbd gen=if=9,name=virtax-x91d2dbd value=0
+  kind=net key=tx:virtax-x91d2dbd gen=if=9,name=virtax-x91d2dbd value=1046
+spare_pids=[8914, 18012]
+unmapped_pids=[]
+unmapped_taps=[]

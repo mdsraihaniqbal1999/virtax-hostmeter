@@ -1,0 +1,68 @@
+== probe before hibernate ==
+machine_id=mch_9eb5857f020203808e05
+name=meter-m1
+phase=running
+state=running
+worker=worker-0
+process pid=14895 gen=pid=14895,start=274336 cpu_ticks=191 cpu_ns=1910000000 pss_bytes=15306752 rss_bytes=28614656 pss_fallback=false taps=virtax-xb7fbf67
+tap name=virtax-xb7fbf67 gen=if=8,name=virtax-xb7fbf67 ifindex=8 host_rx_bytes=210 host_tx_bytes=0 machine_rx_bytes=0 machine_tx_bytes=210
+readings:
+  kind=cpu key=pid=14895 gen=pid=14895,start=274336 value=1910000000
+  kind=mem key=pid=14895 gen=pid=14895,start=274336 value=15306752
+  kind=net key=rx:virtax-xb7fbf67 gen=if=8,name=virtax-xb7fbf67 value=0
+  kind=net key=tx:virtax-xb7fbf67 gen=if=8,name=virtax-xb7fbf67 value=210
+spare_pids=[8914, 18012]
+unmapped_pids=[]
+unmapped_taps=[]
+== vx machine hibernate ==
+│ Hibernating machine mch_9eb5857f020203808e05
+{
+  "machine": "mch_9eb5857f020203808e05",
+  "phase": "hibernated"
+}
+== probe while hibernated ==
+machine_id=mch_9eb5857f020203808e05
+name=meter-m1
+phase=hibernated
+state=hibernated
+worker=-
+readings:
+spare_pids=[8914, 18012]
+unmapped_pids=[]
+unmapped_taps=[]
+== vx machine wake ==
+│ Waking machine mch_9eb5857f020203808e05
+{
+  "machine": "mch_9eb5857f020203808e05",
+  "on": "worker-0",
+  "phase": "running"
+}
+== probe after wake ==
+machine_id=mch_9eb5857f020203808e05
+name=meter-m1
+phase=running
+state=running
+worker=worker-0
+process pid=18012 gen=pid=18012,start=300661 cpu_ticks=20 cpu_ns=200000000 pss_bytes=9778176 rss_bytes=22753280 pss_fallback=false taps=virtax-xb7fbf67
+tap name=virtax-xb7fbf67 gen=if=10,name=virtax-xb7fbf67 ifindex=10 host_rx_bytes=0 host_tx_bytes=0 machine_rx_bytes=0 machine_tx_bytes=0
+readings:
+  kind=cpu key=pid=18012 gen=pid=18012,start=300661 value=200000000
+  kind=mem key=pid=18012 gen=pid=18012,start=300661 value=9778176
+  kind=net key=rx:virtax-xb7fbf67 gen=if=10,name=virtax-xb7fbf67 value=0
+  kind=net key=tx:virtax-xb7fbf67 gen=if=10,name=virtax-xb7fbf67 value=0
+spare_pids=[8914, 27431]
+unmapped_pids=[]
+unmapped_taps=[]
+== live VMM/tap mapping after wake ==
+pid=8914 tun=
+pid=14836 tun=29
+pid=17727 tun=29
+pid=18012 tun=29
+pid=27431 tun=
+virtax-x6cf21ec ifindex=7 rx=2296 tx=101040
+virtax-x91d2dbd ifindex=9 rx=1046 tx=0
+virtax-xb7fbf67 ifindex=10 rx=0 tx=0
+== vx machine list ==
+mch_9eb5857f020203808e05 meter-m1 running worker-0
+mch_699f7dc83a80252c3bf8 meter-m2 running worker-0
+mch_94f56446a7683673b558 meter-m3 running worker-0
