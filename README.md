@@ -343,7 +343,7 @@ Both languages fit this workload well; this is not a case where one is technical
 
 Build on the Linux worker itself (x86-64) — no cross-compilation headaches. If targeting musl later, add it as a stretch only.
 
-### Quick start (target interface, once implemented)
+### Quick start (collector, agent and usage CLI)
 
 ```bash
 # Build (on the Linux worker)

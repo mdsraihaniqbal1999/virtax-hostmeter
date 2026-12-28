@@ -862,11 +862,13 @@ Also add fixture cases for: process disappearance/reappearance, pid reuse with d
 | `crates/collector/src/state.rs` | C5 state tracker (next phase; reserve module) |
 | `crates/collector/src/api.rs` | axum router: `POST /samples`, `GET /machines/{id}/usage`, `GET /healthz`; bearer token check if `--token-file`; bind 127.0.0.1 default |
 | `crates/collector/src/lib.rs` | `run_collector(config)`; test-only `--unsafe-disable-dedupe` (loud warning at startup) |
-| `crates/collector/tests/ingest_model.rs` | model-based replay: random streams through pure `core` fold vs HTTP/SQLite ingest; ledgers must match |
-| `crates/collector/tests/retry_storm.rs` | same 100 samples 1× vs 5× random order/replays → identical totals; dedupe-off doubles |
-| `crates/collector/tests/concurrency.rs` | 8 parallel senders replaying overlapping streams → one writer, no `database is locked`, exact totals |
+| `crates/collector/tests/model_replay.rs` | model-based replay: random streams through pure `core` fold vs SQLite ingest; ledgers must match |
+| `crates/collector/tests/retry_storm.rs` | same 100 samples 1× vs 5× replayed in shuffled order → identical totals; dedupe-off strictly exceeds |
+| `crates/collector/tests/concurrency.rs` | 8 parallel HTTP senders replaying overlapping streams → one writer, no `database is locked`, exact totals |
+| `crates/collector/tests/ingest_flow.rs` | scripted ledger-vs-SQLite stream, loss/anomaly rows, transaction rollback, negative control, memory-overflow regression |
+| `crates/collector/tests/api_flow.rs` | HTTP auth, ingest statuses, usage JSON/range/404, startup validation |
 | `crates/cli/src/main.rs` | clap subcommands: `agent`, `collector`, `usage`, `torture` (stub torture until C7) |
-| `crates/cli/tests/cli.rs` | `assert_cmd` e2e against live collector on random port with seeded DB: human + `--json` match API; unknown machine exits non-zero |
+| `crates/cli/tests/cli_flow.rs` | e2e subprocess tests against live collector on a random port: human + `--json` match API; unknown machine exits non-zero; collector SIGKILL/restart durability |
 
 **Rules to implement (README §4/§5):** dedupe key `(machine_id, agent_id, epoch, seq)`; duplicate returns 200 with no changes; stale seq rejected & logged; deltas non-negative; reset/new-gen/first-seen rules identical to `core` (no arithmetic in collector); memory integration clamped at `max_gap` (15s default); loss rows for gaps/first-seen-existing; usage JSON fields exactly: `machine_id, cpu_ns, memory_byte_seconds, net_rx_bytes, net_tx_bytes, running_ms, hibernated_ms, unobserved_ms, max_lost_ms, samples_accepted, updated_at_ms`.
 
@@ -921,20 +923,20 @@ Curl the API directly to check contract:
 
 **GATE G4 (collector):**
 
-- [ ] Model-based `core` vs SQLite ledger comparison passes byte-for-byte.
-- [ ] Duplicate sample leaves ledger unchanged; stale seq rejected; out-of-order newer accepted.
-- [ ] Crash mid-transaction leaves no partial rows; reopen after restart preserves baselines/dedupe keys.
-- [ ] Retry storm 1× vs 5× identical totals; 8-way concurrency exact with no lock errors.
-- [ ] `--unsafe-disable-dedupe` provably double-counts replayed samples.
-- [ ] Query/range filtering correct; totals non-decreasing; window clamps.
+- [x] Model-based `core` vs SQLite ledger comparison passes byte-for-byte.
+- [x] Duplicate sample leaves ledger unchanged; stale seq rejected; out-of-order newer accepted.
+- [x] Crash mid-transaction leaves no partial rows; reopen after restart preserves baselines/dedupe keys.
+- [x] Retry storm 1× vs 5× identical totals; 8-way concurrency exact with no lock errors.
+- [x] `--unsafe-disable-dedupe` provably double-counts replayed samples.
+- [x] Query/range filtering correct; totals non-decreasing; window clamps.
 
 **GATE G6 (API/CLI):**
 
-- [ ] `virtax-meter usage <machine>` and `--json` match the API schema; missing machine exits non-zero and returns 404.
-- [ ] `/healthz` responds; token-file auth works when configured; non-localhost binding requires token.
-- [ ] Live totals rise for M1 (and a second machine) via real agent → collector → CLI.
-- [ ] `assert_cmd` e2e tests green.
-- [ ] Commits made (`C4: ...`, `C6: ...`).
+- [x] `virtax-meter usage <machine>` and `--json` match the API schema; missing machine exits non-zero and returns 404.
+- [x] `/healthz` responds; token-file auth works when configured; non-localhost binding requires token.
+- [x] Live totals rise for M1 (and a second machine) via real agent → collector → CLI.
+- [x] End-to-end CLI subprocess tests green (`crates/cli/tests/cli_flow.rs`: human/JSON output, 404/401 errors, token auth, collector restart durability).
+- [x] Commits made (`C4: ...`, `C6: ...`).
 
 ---
 

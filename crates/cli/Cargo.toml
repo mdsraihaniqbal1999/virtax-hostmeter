@@ -14,3 +14,10 @@ path = "src/main.rs"
 anyhow = { workspace = true }
 clap = { workspace = true }
 meter-agent = { path = "../agent" }
+meter-collector = { path = "../collector" }
+serde_json = { workspace = true }
+ureq = "2"
+
+[dev-dependencies]
+assert_cmd = "2"
+tempfile = "3"

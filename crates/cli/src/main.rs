@@ -1,8 +1,12 @@
+use std::fs;
+use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::time::Duration;
 
-use anyhow::Result;
+use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
 use meter_agent::{parse_duration_ms, run_agent, validate_config, AgentConfig};
+use meter_collector::{run_collector, CollectorConfig, UsageResponse};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -68,11 +72,39 @@ enum Command {
         once: bool,
     },
     /// Run the collector API and SQLite ledger.
-    Collector,
+    Collector {
+        /// SQLite database path.
+        #[arg(long, default_value = "/var/lib/virtax-meter/meter.db")]
+        db: PathBuf,
+        /// Listen address (non-loopback binds require --token-file).
+        #[arg(long, default_value = "127.0.0.1:9090")]
+        listen: SocketAddr,
+        /// Optional bearer token file; required for non-loopback binds.
+        #[arg(long)]
+        token_file: Option<PathBuf>,
+        /// Test-only: disable dedupe/stale checks to prove the negative control.
+        #[arg(long)]
+        unsafe_disable_dedupe: bool,
+    },
     /// Show accumulated usage for one machine.
     Usage {
         /// Machine ID reported by virtax.
         machine: String,
+        /// Print JSON (same schema as GET /machines/{id}/usage).
+        #[arg(long)]
+        json: bool,
+        /// Collector base URL.
+        #[arg(long, default_value = "http://127.0.0.1:9090")]
+        collector: String,
+        /// Optional bearer token file for collector requests.
+        #[arg(long)]
+        token_file: Option<PathBuf>,
+        /// Inclusive range start, Unix milliseconds.
+        #[arg(long)]
+        from: Option<i64>,
+        /// Inclusive range end, Unix milliseconds.
+        #[arg(long)]
+        to: Option<i64>,
     },
     /// Run the randomized torture test.
     Torture,
@@ -117,8 +149,115 @@ fn main() -> Result<()> {
             validate_config(&config)?;
             run_agent(config)
         }
-        Command::Collector => anyhow::bail!("collector is not implemented yet (C4)"),
-        Command::Usage { .. } => anyhow::bail!("usage is not implemented yet (C6)"),
-        Command::Torture => anyhow::bail!("torture is not implemented yet (C7)"),
+        Command::Collector {
+            db,
+            listen,
+            token_file,
+            unsafe_disable_dedupe,
+        } => {
+            let config = CollectorConfig {
+                db_path: db,
+                listen,
+                token_file,
+                unsafe_disable_dedupe,
+                ..CollectorConfig::default()
+            };
+            run_collector(config)
+        }
+        Command::Usage {
+            machine,
+            json,
+            collector,
+            token_file,
+            from,
+            to,
+        } => {
+            let usage = fetch_usage(&collector, &machine, token_file.as_ref(), from, to)?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&usage)?);
+            } else {
+                print_human_usage(&usage);
+            }
+            Ok(())
+        }
+        Command::Torture => bail!("torture is not implemented yet (C7)"),
     }
+}
+
+fn read_token(token_file: Option<&PathBuf>) -> Result<Option<String>> {
+    match token_file {
+        Some(path) => {
+            let token = fs::read_to_string(path)
+                .with_context(|| format!("reading token file {}", path.display()))?
+                .trim()
+                .to_owned();
+            if token.is_empty() {
+                bail!("token file {} is empty", path.display());
+            }
+            Ok(Some(token))
+        }
+        None => Ok(None),
+    }
+}
+
+fn fetch_usage(
+    collector: &str,
+    machine: &str,
+    token_file: Option<&PathBuf>,
+    from: Option<i64>,
+    to: Option<i64>,
+) -> Result<UsageResponse> {
+    let base = collector.trim_end_matches('/');
+    if base.is_empty() {
+        bail!("collector URL is empty");
+    }
+    let mut url = format!("{base}/machines/{machine}/usage");
+    match (from, to) {
+        (Some(from), Some(to)) => url.push_str(&format!("?from={from}&to={to}")),
+        (Some(from), None) => url.push_str(&format!("?from={from}")),
+        (None, Some(to)) => url.push_str(&format!("?to={to}")),
+        (None, None) => {}
+    }
+    let token = read_token(token_file)?;
+    let agent = ureq::AgentBuilder::new()
+        .timeout_connect(Duration::from_secs(3))
+        .timeout_read(Duration::from_secs(5))
+        .build();
+    let mut request = agent.get(&url).set("Accept", "application/json");
+    if let Some(token) = &token {
+        request = request.set("Authorization", &format!("Bearer {token}"));
+    }
+    match request.call() {
+        Ok(response) => {
+            let text = response
+                .into_string()
+                .with_context(|| format!("reading usage JSON from {url}"))?;
+            serde_json::from_str::<UsageResponse>(&text)
+                .with_context(|| format!("parsing usage JSON from {url}"))
+        }
+        Err(ureq::Error::Status(code, response)) => {
+            let body = response.into_string().unwrap_or_default();
+            bail!(
+                "collector returned HTTP {code} for machine {machine}: {}",
+                body.trim()
+            )
+        }
+        Err(ureq::Error::Transport(error)) => {
+            bail!("collector request to {url} failed: {error}")
+        }
+    }
+}
+
+fn print_human_usage(usage: &UsageResponse) {
+    println!("machine: {}", usage.machine_id);
+    println!("cpu_ns: {}", usage.cpu_ns);
+    println!("memory_byte_seconds: {}", usage.memory_byte_seconds);
+    println!("net_rx_bytes: {}", usage.net_rx_bytes);
+    println!("net_tx_bytes: {}", usage.net_tx_bytes);
+    println!("running_ms: {}", usage.running_ms);
+    println!("hibernated_ms: {}", usage.hibernated_ms);
+    println!("unobserved_ms: {}", usage.unobserved_ms);
+    println!("max_lost_ms: {}", usage.max_lost_ms);
+    println!("samples_accepted: {}", usage.samples_accepted);
+    println!("updated_at_ms: {}", usage.updated_at_ms);
 }

@@ -141,21 +141,31 @@ impl Ledger {
 
             match &rule {
                 DeltaRule::Normal { .. } | DeltaRule::FirstSource { .. } => {}
+                // Memory is a gauge, not a monotonic counter: a falling PSS
+                // value or a new VMM process is not a counter anomaly.
                 DeltaRule::RestartedFromZero {
                     previous, incoming, ..
-                } => anomalies.push(Anomaly::CounterWentBackwards {
-                    key: reading.key.clone(),
-                    gen: reading.gen.clone(),
-                    previous: *previous,
-                    incoming: *incoming,
-                }),
+                } => {
+                    if reading.kind != SourceKind::Mem {
+                        anomalies.push(Anomaly::CounterWentBackwards {
+                            key: reading.key.clone(),
+                            gen: reading.gen.clone(),
+                            previous: *previous,
+                            incoming: *incoming,
+                        });
+                    }
+                }
                 DeltaRule::NewGeneration {
                     old_gen, new_gen, ..
-                } => anomalies.push(Anomaly::GenerationChanged {
-                    key: reading.key.clone(),
-                    old_gen: old_gen.clone(),
-                    new_gen: new_gen.clone(),
-                }),
+                } => {
+                    if reading.kind != SourceKind::Mem {
+                        anomalies.push(Anomaly::GenerationChanged {
+                            key: reading.key.clone(),
+                            old_gen: old_gen.clone(),
+                            new_gen: new_gen.clone(),
+                        });
+                    }
+                }
                 DeltaRule::FirstSourceExisting { .. } => {
                     low_baselines.push(LossNote::lost_agent_state(
                         sample.machine_id.clone(),
@@ -608,5 +618,48 @@ mod tests {
         assert_eq!(deltas.net_tx_bytes, 60);
         assert_eq!(ledger.totals(&m).net_rx_bytes, 130);
         assert_eq!(ledger.totals(&m).net_tx_bytes, 260);
+    }
+
+    #[test]
+    fn memory_gauge_drop_and_new_process_are_not_counter_anomalies() {
+        let mut ledger = Ledger::default();
+        let s0 = sample(
+            0,
+            0,
+            1_000_000_000,
+            vec![SourceReading::memory("vmm", "pid=1,start=1", 100)],
+        );
+        assert!(matches!(ledger.apply(&s0), ApplyOutcome::Accepted { .. }));
+
+        let mut lower = s0.clone();
+        lower.seq = Seq(1);
+        lower.ts_ms = 5_000;
+        lower.mono_ns = 5_000_000_000;
+        lower.readings = vec![SourceReading::memory("vmm", "pid=1,start=1", 80)];
+        let ApplyOutcome::Accepted {
+            deltas, anomalies, ..
+        } = ledger.apply(&lower)
+        else {
+            panic!("expected accepted");
+        };
+        assert!(
+            anomalies.is_empty(),
+            "falling memory is a normal gauge move"
+        );
+        // Trapezoid still integrates the lower reading: (100 + 80) / 2 * 4 s.
+        assert_eq!(deltas.memory_byte_ns, 90 * 4_000_000_000);
+
+        let mut new_process = lower.clone();
+        new_process.seq = Seq(2);
+        new_process.ts_ms = 6_000;
+        new_process.mono_ns = 6_000_000_000;
+        new_process.readings = vec![SourceReading::memory("vmm", "pid=2,start=9", 60)];
+        let ApplyOutcome::Accepted { anomalies, .. } = ledger.apply(&new_process) else {
+            panic!("expected accepted");
+        };
+        assert!(
+            anomalies.is_empty(),
+            "the CPU reading reports the process generation change"
+        );
     }
 }

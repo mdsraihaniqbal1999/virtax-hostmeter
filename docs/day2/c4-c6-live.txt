@@ -1,0 +1,131 @@
+=== C4/C6 live stack on virtax-worker (release build) ===
+date: 2026-12-28 20:10:36 UTC
+note: shell job-control "Killed" notices emitted when the agent was SIGKILLed are omitted for readability.
+=== start collector with bearer token ===
+collector: listening on http://127.0.0.1:19091 db=/home/ubuntu/vm-run/live-c46/meter.db token=on dedupe=on
+healthz: 200
+usage without token: 401
+usage with token, unknown machine: 404
+=== start agent, wait 12s ===
+agent: state=/home/ubuntu/vm-run/live-c46/agent/state.json status=fresh epoch=1798488637394 spool=/home/ubuntu/vm-run/live-c46/agent/spool.ndjson
+agent: tick epoch=1798488637394 machines=3 spare=[8914, 27431] unmapped_pids=[] unmapped_taps=[]
+agent: tick epoch=1798488637394 machines=3 spare=[8914, 27431] unmapped_pids=[] unmapped_taps=[]
+agent: tick epoch=1798488637394 machines=3 spare=[8914, 27431] unmapped_pids=[] unmapped_taps=[]
+=== usage before load ===
+{
+  "machine_id": "mch_9eb5857f020203808e05",
+  "cpu_ns": 10000000,
+  "memory_byte_seconds": 145159789,
+  "net_rx_bytes": 0,
+  "net_tx_bytes": 0,
+  "running_ms": 0,
+  "hibernated_ms": 0,
+  "unobserved_ms": 0,
+  "max_lost_ms": 5000,
+  "samples_accepted": 3,
+  "updated_at_ms": 1798488647436
+}
+{
+  "machine_id": "mch_699f7dc83a80252c3bf8",
+  "cpu_ns": 20000000,
+  "memory_byte_seconds": 1166567664,
+  "net_rx_bytes": 0,
+  "net_tx_bytes": 0,
+  "running_ms": 0,
+  "hibernated_ms": 0,
+  "unobserved_ms": 0,
+  "max_lost_ms": 5000,
+  "samples_accepted": 3,
+  "updated_at_ms": 1798488647436
+}
+=== generate CPU load in M1 and M2 ===
+=== usage after load (human) ===
+machine: mch_9eb5857f020203808e05
+cpu_ns: 10900000000
+memory_byte_seconds: 656113752
+net_rx_bytes: 0
+net_tx_bytes: 0
+running_ms: 0
+hibernated_ms: 0
+unobserved_ms: 0
+max_lost_ms: 5000
+samples_accepted: 10
+updated_at_ms: 1798488682472
+machine: mch_699f7dc83a80252c3bf8
+cpu_ns: 10870000000
+memory_byte_seconds: 5249756834
+net_rx_bytes: 0
+net_tx_bytes: 0
+running_ms: 0
+hibernated_ms: 0
+unobserved_ms: 0
+max_lost_ms: 5000
+samples_accepted: 10
+updated_at_ms: 1798488682472
+=== API JSON for M1 after load (direct HTTP) ===
+{"machine_id":"mch_9eb5857f020203808e05","cpu_ns":10900000000,"memory_byte_seconds":656113752,"net_rx_bytes":0,"net_tx_bytes":0,"running_ms":0,"hibernated_ms":0,"unobserved_ms":0,"max_lost_ms":5000,"samples_accepted":10,"updated_at_ms":1798488682472}
+m1 deltas: cpu_ns 10000000 -> 10900000000 (+10890000000), memory_byte_seconds 145159789 -> 656113752 (+510953963), net_rx 0 -> 0, net_tx 0 -> 0, samples 3 -> 10
+m2 deltas: cpu_ns 20000000 -> 10870000000 (+10850000000), memory_byte_seconds 1166567664 -> 5249756834 (+4083189170), net_rx 0 -> 0, net_tx 0 -> 0, samples 3 -> 10
+=== kill -9 agent and restart loop (10 cycles) ===
+cycle 1 cpu_ns 10920000000 memory_byte_seconds 729872918 samples 12 max_lost_ms 6852
+cycle 2 cpu_ns 10940000000 memory_byte_seconds 804284044 samples 14 max_lost_ms 7163
+cycle 3 cpu_ns 10950000000 memory_byte_seconds 877689314 samples 16 max_lost_ms 7163
+cycle 4 cpu_ns 10950000000 memory_byte_seconds 950057212 samples 18 max_lost_ms 7168
+cycle 5 cpu_ns 10960000000 memory_byte_seconds 1022413691 samples 20 max_lost_ms 7168
+cycle 6 cpu_ns 10980000000 memory_byte_seconds 1094779570 samples 22 max_lost_ms 7180
+cycle 7 cpu_ns 10990000000 memory_byte_seconds 1167144858 samples 24 max_lost_ms 7180
+cycle 8 cpu_ns 11010000000 memory_byte_seconds 1239498459 samples 26 max_lost_ms 7180
+cycle 9 cpu_ns 11020000000 memory_byte_seconds 1311878837 samples 28 max_lost_ms 7180
+cycle 10 cpu_ns 11030000000 memory_byte_seconds 1384230375 samples 30 max_lost_ms 7180
+=== final usage M1/M2 ===
+{
+  "machine_id": "mch_9eb5857f020203808e05",
+  "cpu_ns": 11040000000,
+  "memory_byte_seconds": 1456577342,
+  "net_rx_bytes": 0,
+  "net_tx_bytes": 0,
+  "running_ms": 0,
+  "hibernated_ms": 0,
+  "unobserved_ms": 0,
+  "max_lost_ms": 7180,
+  "samples_accepted": 31,
+  "updated_at_ms": 1798488758860
+}
+{
+  "machine_id": "mch_699f7dc83a80252c3bf8",
+  "cpu_ns": 10980000000,
+  "memory_byte_seconds": 11667509209,
+  "net_rx_bytes": 0,
+  "net_tx_bytes": 0,
+  "running_ms": 0,
+  "hibernated_ms": 0,
+  "unobserved_ms": 0,
+  "max_lost_ms": 7180,
+  "samples_accepted": 31,
+  "updated_at_ms": 1798488758860
+}
+=== graceful shutdown of agent (SIGTERM) ===
+agent stopped; final tick count: 31
+=== HTTP replay of 5 stored raw samples x5 on deduped collector ===
+stored samples selected: 5
+replay statuses: {'duplicate': 25}
+usage unchanged after replay: True
+=== sqlite ledger summary ===
+samples: 93
+deltas: 93
+machine_state rows: [('mch_699f7dc83a80252c3bf8', 'running', 31), ('mch_94f56446a7683673b558', 'running', 31), ('mch_9eb5857f020203808e05', 'running', 31)]
+losses by reason (reason, count, max_bound_ms): [('lost_agent_state', 132, 7180)]
+anomalies by kind: []
+PRAGMA integrity_check: ok
+=== stop collector (SIGINT) ===
+collector stopped
+collector: listening on http://127.0.0.1:19091 db=/home/ubuntu/vm-run/live-c46/meter.db token=on dedupe=on
+=== live dedupe-off negative control on separate collector (19092) ===
+WARNING: --unsafe-disable-dedupe is enabled; replay protection is DISABLED (test-only)
+collector: listening on http://127.0.0.1:19092 db=/home/ubuntu/vm-run/live-c46/neg.db token=off dedupe=OFF (UNSAFE TEST ONLY)
+negative-control batch: 5 samples from epoch 1798488637394
+first delivery statuses: ['accepted', 'accepted', 'accepted', 'accepted', 'accepted']
+replay statuses: ['accepted', 'accepted', 'accepted', 'accepted', 'accepted']
+dedupe-off 1x cpu_ns: 26780000000 2x cpu_ns: 53560000000
+dedupe-off 1x memory_byte_seconds: 291579569 2x: 583159139
+=== done ===
