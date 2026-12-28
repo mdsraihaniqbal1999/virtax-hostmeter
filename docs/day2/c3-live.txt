@@ -1,0 +1,46 @@
+# C3 live agent verification on virtax-worker (GCP VM)
+
+Date: 2026-12-29 (server local; UTC 2026-12-28 19:42)
+Host: virtax-worker, M1/M2/M3 running on worker-0, spares 8914 and 27431.
+
+## 1. Single tick (`--once`) with collector unreachable
+
+Command (server, env loaded from ~/virtax-one/env.sh; not shown):
+  sudo --preserve-env=VIRTAX_API,VIRTAX_API_KEY,PATH \
+    ~/virtax-meter/target/debug/virtax-meter agent \
+    --collector http://127.0.0.1:9 --interval 5s \
+    --state-dir /home/ubuntu/vm-run/agent-once --vx-bin /home/ubuntu/.local/bin/vx \
+    --journal-unit virtax-worker --once
+
+Output:
+  agent: state=/home/ubuntu/vm-run/agent-once/state.json status=fresh epoch=1798486963873 spool=/home/ubuntu/vm-run/agent-once/spool.ndjson
+  agent: tick epoch=1798486963873 machines=3 spare=[8914, 27431] unmapped_pids=[] unmapped_taps=[]
+  sender: POST failed for ... Connection refused; retry in 250 ms
+  exit=0
+
+State after shutdown:
+  epoch=1798486963873 clean_shutdown=true pending_lost=[]
+  seqs={mch_699f7dc83a80252c3bf8:1, mch_94f56446a7683673b558:1, mch_9eb5857f020203808e05:1}
+Spool: 3 lines, one per machine, state=running, state_lost=true, readings:
+  cpu=1, mem=1, net=2.
+
+## 2. Restart with a local collector stub: replay + SIGTERM
+
+Command: started stub HTTP server on 127.0.0.1:19090 recording POST /samples,
+then restarted the agent on the SAME state dir with --interval 1s, waited 3 s,
+sent SIGTERM.
+
+Output:
+  agent: state=.../state.json status=resumed_clean epoch=1798486963874 spool=.../spool.ndjson
+  agent: tick epoch=1798486963874 machines=3 spare=[8914, 27431] unmapped_pids=[] unmapped_taps=[]
+  agent: tick epoch=1798486963874 machines=3 spare=[8914, 27431] unmapped_pids=[] unmapped_taps=[]
+  agent: tick epoch=1798486963874 machines=3 spare=[8914, 27431] unmapped_pids=[] unmapped_taps=[]
+  exit=0
+
+Final state:
+  epoch=1798486963874 clean_shutdown=true pending_lost=[]
+  seqs={mch_699f7dc83a80252c3bf8:4, mch_94f56446a7683673b558:4, mch_9eb5857f020203808e05:4}
+Spool remaining: 0
+Stub received lines: 12
+  old epoch 1798486963873 seq 0 x3 replayed from disk (state_lost=true)
+  new epoch 1798486963874 seq 1,2,3 x3 machines (state_lost=false)

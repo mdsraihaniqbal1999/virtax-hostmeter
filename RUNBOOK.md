@@ -842,10 +842,10 @@ Also add fixture cases for: process disappearance/reappearance, pid reuse with d
 
 **GATE G3:**
 
-- [ ] All agent tests green on server; state-file atomicity and epoch behavior verified.
-- [ ] Agent produces real samples on the server for real `$M1` (and a second machine if present) from the verified adapter.
-- [ ] Restart/kill loop does not double count; spool recovers when collector returns.
-- [ ] Commit made (`C3: agent sampler, state, spool, sender`).
+- [x] All agent tests green on server; state-file atomicity and epoch behavior verified.
+- [x] Agent produces real samples on the server for real `$M1` (and a second machine if present) from the verified adapter.
+- [x] Restart/kill loop does not double count; spool recovers when collector returns.
+- [x] Commit made (`C3: agent sampler, state, spool, sender`).
 
 ---
 
