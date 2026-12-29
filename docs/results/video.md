@@ -1,8 +1,8 @@
 # Demo video (2:45, ≤ 3 minutes)
 
-- **Direct file link (GitHub release asset):** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/download/demo-v1/virtax-meter-demo.mp4>
-- **Release page:** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/tag/demo-v1>
-- **Local copy used to upload:** `virtax-meter-demo.mp4` (1280×720 H.264/AAC, 7,313,663 bytes, duration 00:02:45.26, SHA-256 `0e9a3631519245761df29e3c35404cbe8810423eccdddfb120d1a70f3cbd3dcb`; not committed to git to keep the repository small).
+- **In-repo video (primary):** [`virtax-meter-demo.mp4`](../video/virtax-meter-demo.mp4) — play at <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/blob/main/docs/video/virtax-meter-demo.mp4> (raw file: <https://raw.githubusercontent.com/mdsraihaniqbal1999/virtax-hostmeter/main/docs/video/virtax-meter-demo.mp4>). See [`docs/video/README.md`](../video/README.md) and [`thumbnail.png`](../video/thumbnail.png) / [`storyboard.png`](../video/storyboard.png).
+- **Release asset mirror:** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/download/demo-v1/virtax-meter-demo.mp4> ([release page](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/tag/demo-v1)).
+- **File details:** 1280×720 H.264/AAC, 7,313,663 bytes, duration 00:02:45.26, SHA-256 `0e9a3631519245761df29e3c35404cbe8810423eccdddfb120d1a70f3cbd3dcb`.
 - **Style:** animated narrated walkthrough. Every scene uses progressive diagrams and step-by-step terminal reveals (36 rendered states across 11 scenes, crossfaded, with a bottom progress bar). The terminal panes show **real recorded output excerpts** from the committed raw logs, annotated where a line is shortened or a summary is shown; nothing is fabricated. It is not a continuous screencast. Raw terminal logs and reports remain the primary evidence and are linked below and in [`docs/screenshots/README.md`](../screenshots/README.md).
 - **On-screen disclosures:** omitted or condensed material is labelled in the video: `COMPILE 2M56S OMITTED · RUNTIME LOG SHOWN` (quickstart), `10 ROUNDS CONDENSED · ROUND 1 + FINAL SHOWN` (hibernate/wake), `129.4 S RUN · KEY OUTPUT SHOWN, NOT SPED UP` (torture), and `RECORDED 60 S RUNS · SUMMARY LINES SHOWN` (known loads).
 
@@ -65,5 +65,5 @@ git clone https://github.com/mdsraihaniqbal1999/virtax-hostmeter
 - **Narration:** macOS `say -v Samantha -r 200`, one clip per scene, 0.45 s pad per scene; 11 scenes, 511 words, 160.26 s of speech.
 - **Visuals:** 36 HTML states (11 scenes) rendered at 1280×720 with headless Chrome, dark high-contrast layout, code chips and monospace metrics. Each scene crossfades between progressive diagram/terminal states (`xfade`, 0.22 s) with a bottom progress bar and per-scene step counter.
 - **Encoding:** ffmpeg (`libx264`, CRF 20, yuv420p, 30 fps; AAC 160k, 48 kHz stereo, `+faststart`) → 1280×720 H.264/AAC, 00:02:45.26, 7,313,663 bytes. Audio is delayed 250 ms per scene; scene fade in/out 0.18 s.
-- **Upload verification:** `virtax-meter-demo.mp4` was uploaded to release `demo-v1` with `--clobber`; the downloaded release asset matches the local SHA-256 `0e9a3631519245761df29e3c35404cbe8810423eccdddfb120d1a70f3cbd3dcb` and HTTP 200 / content-length 7,313,663.
+- **Upload verification:** the video is committed at `docs/video/virtax-meter-demo.mp4` and also uploaded to release `demo-v1`; both copies match SHA-256 `0e9a3631519245761df29e3c35404cbe8810423eccdddfb120d1a70f3cbd3dcb`. The release download was verified HTTP 200 / content-length 7,313,663.
 - **Redaction:** no API keys, tokens, host names, private IPs or personal data appear in the video. The quickstart peer IP is shown as `<peer>`; logs are excerpted only as needed and annotated.
