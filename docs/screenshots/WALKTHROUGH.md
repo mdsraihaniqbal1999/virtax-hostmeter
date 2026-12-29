@@ -176,7 +176,7 @@ This file walks through the committed evidence screenshots in numeric/sequential
 
 ![16-g8-repo-public.png](./16-g8-repo-public.png)
 
-**What it is / proves:** The public GitHub page shows the repo is Public, the README headline/status and measured results, the growing file tree (`crates/`, `docs/`, `scripts/`), and the release containing the 2:54 demo video. This confirms the submission code and video links open without authentication.
+**What it is / proves:** The public GitHub page shows the repo is Public, the README headline/status and measured results, the current file tree (`crates/`, `docs/`, `scripts/`), and the release containing the 2:45 animated demo video. This confirms the submission code and video links open without authentication.
 
 **Raw evidence:** https://github.com/mdsraihaniqbal1999/virtax-hostmeter
 
