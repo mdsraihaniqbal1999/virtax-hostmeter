@@ -1,6 +1,6 @@
 # virtax-meter — build and cross-testing plan (Rust)
 
-Companion to [`README.md`](./README.md). This file is the working plan: **what to build, in what order, with what tests, and how the pieces are cross-tested at every seam.**
+Companion to [`README.md`](../README.md). This file is the working plan: **what to build, in what order, with what tests, and how the pieces are cross-tested at every seam.**
 Target submit: **31 Dec** (official deadline 2 Jan 23:59 CET). Hardware: one x86-64 Linux server with KVM, kernel 6.17+, virtax installed (`vx node list` works).
 
 ---

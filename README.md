@@ -2,10 +2,12 @@
 
 Host-side, per-machine usage metering for [virtax](https://virtax.dev).
 
-> **Status:** C0–C7 implemented and measured on the live virtax lab (29 Dec 2026 UTC); C8 clean-checkout replay, screenshots and video are complete and public — hackathon hand-in confirmation is being recorded in [`docs/submission.md`](./docs/submission.md). Evidence: [screenshots](./docs/screenshots/README.md), [results](./docs/results.md), [day-one findings](./docs/day1-findings.md).
+> **Status:** C0–C7 implemented and measured on the live virtax lab (29 Dec 2026 UTC); C8 clean-checkout replay, screenshots, architecture diagram and 2:54 video are complete and public. Hackathon hand-in is prepared and awaiting the registered team name — see [`docs/submission.md`](./docs/submission.md). Evidence: [docs index](./docs/README.md) · [screenshots](./docs/screenshots/README.md) · [results](./docs/results.md) · [day-one findings](./docs/day1-findings.md).
 > **Measured headline:** in the 50-cycle seed-42 torture run (4 agent kills, 9 collector restarts, 8 hibernate/wake transitions, 2 forks via capture + create-from-point, 8 replay batches / 80 duplicate deliveries), totals matched the independent 200 ms reference meter within every pre-declared bound: CPU Δ0.49 s (allowed 4.21 s including tail allowance), network Δ0 B RX and Δ0 B TX, memory Δ0.52% (allowed 2%); all 14 checks passed. The dedupe-off negative control **failed by double count** as required (+247.1 s CPU, +50,403,280 B TX, +1,103,782,362 B·s memory), and root-in-guest tamper still matched the reference (0 ns CPU diff, 0 B net diff, 0.67% memory diff). **Independent known-load checks:** 60 s wall CPU loop delivered 53.31 s of guest `/proc/stat` busy time (vCPU steal) vs 53.68 s measured by both meter and reference (0.694%); 64 MiB known payload matched 67,205,100 B tap TX = payload + 0.143% framing; memory 0.103% vs reference. Agreement with the reference is 0.000% on CPU/network because it reads the same host counters; the independent guest/payload measurements are the ground-truth cross-check. Full tables and raw reports: [`docs/results.md`](./docs/results.md).
 
 `virtax-meter` measures what each machine on a virtax worker actually consumed — CPU time, memory over time, network bytes, running time and hibernated time — and serves the totals through a small API and CLI.
+
+**Documentation index:** [`docs/README.md`](./docs/README.md) · **Architecture diagram:** [`docs/architecture_diagram.md`](./docs/architecture_diagram.md)
 
 It runs **only on the host**. Nothing is installed inside the machine, so the machine being billed cannot fake or hide its own numbers.
 
@@ -64,7 +66,7 @@ Why this is different from other metering entries:
 
 ## 3. Architecture
 
-> Neat diagram-only version for slides/video: [`architecture_diagram.md`](./architecture_diagram.md).
+> Neat diagram-only version for slides/video: [`docs/architecture_diagram.md`](./docs/architecture_diagram.md).
 
 ```
 ┌───────────────────────────── worker (x86-64 Linux, KVM) ─────────────────────────────┐
@@ -300,16 +302,28 @@ Collector binds `127.0.0.1:9090` by default. If agent→collector traffic crosse
 
 ```
 virtax-meter/
-├── Cargo.toml                  # workspace
+├── README.md                   # what it does, how to run, results, limits
+├── Cargo.toml / Cargo.lock     # Rust workspace (release binary: virtax-meter)
 ├── crates/
 │   ├── core/                   # pure counting logic: delta, reset, dedupe decision,
 │   │                           #   memory trapezoid, state intervals  (no I/O, no async)
 │   ├── agent/                  # procfs/sysfs discovery, sampler loop, atomic state, spool, sender
 │   ├── collector/              # SQLite store, ingest transaction, state tracker, axum API
 │   └── cli/                    # clap binary: agent | collector | usage | torture
-├── docs/results.md             # measured error table
-├── plan.md                     # component-by-component development + cross-testing plan
-└── README.md
+├── scripts/                    # quickstart, probe, torture, known-load, tamper, dev-check
+└── docs/
+    ├── README.md               # documentation index / navigation
+    ├── architecture_diagram.md # Mermaid system + sample-path diagrams
+    ├── results.md              # measured error table (human summary)
+    ├── day1-findings.md        # day-one discovery findings + mapping method
+    ├── day1/                   # raw day-one probe captures
+    ├── day2/                   # raw live-run logs (agent, dedupe, hibernate, usage)
+    ├── results/                # pre-registered tolerances + C7 raw reports/logs + video notes
+    ├── screenshots/            # indexed PNG evidence + one-file walkthrough PDF
+    ├── plan.md                 # component-by-component build + cross-testing plan
+    ├── runbook.md              # ordered commands, file paths and verification gates
+    ├── boxd-cheatsheet.md      # boxd CLI reference (not used as virtax host)
+    └── submission.md           # hackathon hand-in details / confirmation
 ```
 
 One release binary, `virtax-meter`, with subcommands:
@@ -408,7 +422,7 @@ cargo test -p meter-core --features proptest
 
 - **Unit (`meter-core`):** deltas, counter reset, duplicate rejection, out-of-order rejection, trapezoid integration, gap clamping, state interval arithmetic.
 - **Property tests:** applying a sample twice equals applying it once; totals never decrease; sums match ledger; all accepted deltas are non-negative; `running + hibernated + unobserved = covered time`.
-- **Cross tests (no virtax needed):** fake `/proc` + `/sys` fixtures → agent → fake collector; synthetic sample streams with duplicates, retries, reordering, restarts → collector → SQLite → API/CLI. See `plan.md` for the full matrix.
+- **Cross tests (no virtax needed):** fake `/proc` + `/sys` fixtures → agent → fake collector; synthetic sample streams with duplicates, retries, reordering, restarts → collector → SQLite → API/CLI. See [`docs/plan.md`](./docs/plan.md) for the full matrix.
 - **Fault injection:** duplicate, reorder, delay, drop, agent crash before/after state save, collector crash mid-transaction, counter reset, new tap/pid, fork, hibernate race.
 - **Tamper test:** as root inside a running machine, try to hide usage (kill processes, clear logs, run decoy processes, overwrite local files) and confirm host totals keep rising correctly.
 
@@ -421,24 +435,24 @@ A separate high-frequency **reference meter** (`virtax-meter-ref`, 200 ms sampli
 3. The dedupe-off negative control (`--unsafe-disable-dedupe`): the same replay must **fail** by double counting.
 4. A root-in-guest tamper run while load is active, confirming host totals still match the independent reference.
 
-`scripts/known_load.sh` separately measures known CPU, network, memory and 10× agent kill/restart loads. Raw reports are committed under [`docs/results/`](./results/) and summarised in [`docs/results.md`](./docs/results.md).
+`scripts/known_load.sh` separately measures known CPU, network, memory and 10× agent kill/restart loads. Raw reports are committed under [`docs/results/`](./docs/results/) and summarised in [`docs/results.md`](./docs/results.md).
 
 ### Measured error
 
-All thresholds below were fixed and committed before the runs ([`docs/results/tolerances.md`](./results/tolerances.md)); nothing was relaxed after measuring. Full detail and raw paths are in [`docs/results.md`](./docs/results.md).
+All thresholds below were fixed and committed before the runs ([`docs/results/tolerances.md`](./docs/results/tolerances.md)); nothing was relaxed after measuring. Full detail and raw paths are in [`docs/results.md`](./docs/results.md).
 
 | Test | Expected / reference | Measured | Error | Published error margin | Pass |
 |---|---|---|---|---|---|
-| CPU burn, known duration | 60 s wall loop; guest `/proc/stat` busy 53.31 s (88.85% of wall due to vCPU steal); reference 53.68 s | 53.68 s VMM CPU | 0.000% vs reference; 0.694% vs guest busy time | CPU ≤1% reference + ≤5 s tail/event | ✅ ([`known-load.md`](./results/known-load.md)) |
-| Network payload, known size | 64 MiB = 67,108,864 B payload; reference TX 67,205,100 B (payload + 96,236 B framing, +0.143%) | 67,205,100 B TX | 0.000% vs reference; includes payload + 0.143% framing | Network ≤1% reference + ≤5 s reference-rate bytes/event | ✅ ([`known-load.md`](./results/known-load.md)) |
-| Memory integral (byte-seconds) | 256 MiB tmpfs held 60 s; reference 19,511,404,642 B·s | 19,491,375,790 B·s | 0.103% of reference (diff 20,028,852 B·s; 2% allowed = 390,228,092) | Memory ≤2% reference integral | ✅ ([`known-load.md`](./results/known-load.md)) |
+| CPU burn, known duration | 60 s wall loop; guest `/proc/stat` busy 53.31 s (88.85% of wall due to vCPU steal); reference 53.68 s | 53.68 s VMM CPU | 0.000% vs reference; 0.694% vs guest busy time | CPU ≤1% reference + ≤5 s tail/event | ✅ ([`known-load.md`](./docs/results/known-load.md)) |
+| Network payload, known size | 64 MiB = 67,108,864 B payload; reference TX 67,205,100 B (payload + 96,236 B framing, +0.143%) | 67,205,100 B TX | 0.000% vs reference; includes payload + 0.143% framing | Network ≤1% reference + ≤5 s reference-rate bytes/event | ✅ ([`known-load.md`](./docs/results/known-load.md)) |
+| Memory integral (byte-seconds) | 256 MiB tmpfs held 60 s; reference 19,511,404,642 B·s | 19,491,375,790 B·s | 0.103% of reference (diff 20,028,852 B·s; 2% allowed = 390,228,092) | Memory ≤2% reference integral | ✅ ([`known-load.md`](./docs/results/known-load.md)) |
 | Hibernate + wake (10 rounds, C5 live) | counters flat while hibernated, state times correct | 10/10 rounds: while hibernated running +0 ms, CPU/net/memory +0; `hibernated_ms` +10,001–10,005 ms/round; wake first-reading CPU 110–190 ms, net 0 B; conservation exact at every snapshot (final M1: running 115,122 ms, hibernated 150,128 ms, unobserved 0); 20 `state_transition_latency` + 20 `hibernate_gap` rows all ≤5 s; 20 `generation_changed` net anomalies, zero backwards/hibernated-rise anomalies | Poll latency hibernate 1,672–4,043 ms, wake 4,736–4,783 ms | State timing ≤5 s poll interval; transition memory ≤1 interval × RSS | ✅ ([`docs/day2/c5-live.txt`](./docs/day2/c5-live.txt)) |
-| Fork: child starts at zero, parent continues | child starts empty and accrues only its own usage; parent keeps totals | 2/2 fork observations in seed-42 torture: children start with running 0 ms and memory 0 B·s, then accrue independently (average PSS ≈9.8 MB and 10.3 MB); parent totals continue unaffected | child first sample running 0 ms, memory 0 B·s; no parent totals copied | Child independent with PSS split | ✅ ([`run-42.md`](./results/run-42.md)) |
-| Agent kill/restart (10 rounds) | no double count, ≤5 s lost per crash | 10 SIGKILL+restarts (restart 526–533 ms); 44 `lost_agent_state` row notes (11 lost-state ticks × 4 readings) max bound 541 ms; duplicate keys 0; SQLite ok; totals monotonic. Torture: 4 agent kills, max loss 753 ms | 0 duplicate keys; max loss 541 ms (known-load) / 753 ms (torture) | No double count; every loss row ≤5 s | ✅ ([`known-load.md`](./results/known-load.md), [`run-42.md`](./results/run-42.md)) |
-| Retry storm / duplicate samples | identical totals with 1× and 5× delivery | 100-sample stream delivered 1× vs 5× (500 deliveries, 400 duplicate replays): every usage field identical. Torture: 8 replay batches / 80 duplicate deliveries, all duplicate, usage unchanged | zero double count | Identical totals; duplicates rejected | ✅ ([`retry_storm.rs`](../crates/collector/tests/retry_storm.rs), [`run-42.md`](./results/run-42.md)) |
-| Dedupe off (negative control) | **must fail** by double count | Verdict **FAIL** as designed: 20 samples replayed 10× = 200 accepted; CPU +247,100,000,000 ns, RX +373,580 B, TX +50,403,280 B, memory +1,103,782,362 B·s | totals strictly exceed deduped totals | Must fail by double count | ✅ ([`negctl-42.md`](./results/negctl-42.md)) |
-| Root-in-guest tamper | host totals unchanged and matching reference while guest root tampers | Same load window: CPU 22,330,000,000 ns both (diff 0), RX 31,576 B both, TX 4,033,820 B both, memory 614,718,314 vs 618,872,811 B·s (diff 4,154,497 B·s, 0.67%) | CPU/net 0 diff; memory 0.67% (allowed 2% = 12,377,456) | Host totals match reference | ✅ ([`tamper-42.log`](./results/tamper-42.log)) |
-| Random torture (50 cycles, seed 42) | within reference + pre-declared bounds | **PASS** in 129.4 s: 4 agent kills, 9 collector restarts, 4 hibernate + 4 wake, 2 forks, 8 load actions, 8 replay batches (80 duplicates), 499 samples; all 14 checks pass. Reference deltas: CPU 5.590 s vs 5.100 s (diff 0.490 s ≤ allowed 4.208 s with 21 events), RX 3,094 B both, TX 403,556 B both, memory 1,340,442,886 vs 1,333,469,189 B·s (diff 0.52% ≤ 2%); max state poll 432 ms; max loss 753 ms; 4 wake-race rises resolved to Running, 0 unexplained; SQLite ok | CPU 0.49 s diff within 1% + 5 s/event tail; net 0 B diff; memory 0.52%; state/loss ≤5 s | Pre-declared tolerances | ✅ ([`run-42.md`](./results/run-42.md), [`run-42.json`](./results/run-42.json)) |
+| Fork: child starts at zero, parent continues | child starts empty and accrues only its own usage; parent keeps totals | 2/2 fork observations in seed-42 torture: children start with running 0 ms and memory 0 B·s, then accrue independently (average PSS ≈9.8 MB and 10.3 MB); parent totals continue unaffected | child first sample running 0 ms, memory 0 B·s; no parent totals copied | Child independent with PSS split | ✅ ([`run-42.md`](./docs/results/run-42.md)) |
+| Agent kill/restart (10 rounds) | no double count, ≤5 s lost per crash | 10 SIGKILL+restarts (restart 526–533 ms); 44 `lost_agent_state` row notes (11 lost-state ticks × 4 readings) max bound 541 ms; duplicate keys 0; SQLite ok; totals monotonic. Torture: 4 agent kills, max loss 753 ms | 0 duplicate keys; max loss 541 ms (known-load) / 753 ms (torture) | No double count; every loss row ≤5 s | ✅ ([`known-load.md`](./docs/results/known-load.md), [`run-42.md`](./docs/results/run-42.md)) |
+| Retry storm / duplicate samples | identical totals with 1× and 5× delivery | 100-sample stream delivered 1× vs 5× (500 deliveries, 400 duplicate replays): every usage field identical. Torture: 8 replay batches / 80 duplicate deliveries, all duplicate, usage unchanged | zero double count | Identical totals; duplicates rejected | ✅ ([`retry_storm.rs`](./crates/collector/tests/retry_storm.rs), [`run-42.md`](./docs/results/run-42.md)) |
+| Dedupe off (negative control) | **must fail** by double count | Verdict **FAIL** as designed: 20 samples replayed 10× = 200 accepted; CPU +247,100,000,000 ns, RX +373,580 B, TX +50,403,280 B, memory +1,103,782,362 B·s | totals strictly exceed deduped totals | Must fail by double count | ✅ ([`negctl-42.md`](./docs/results/negctl-42.md)) |
+| Root-in-guest tamper | host totals unchanged and matching reference while guest root tampers | Same load window: CPU 22,330,000,000 ns both (diff 0), RX 31,576 B both, TX 4,033,820 B both, memory 614,718,314 vs 618,872,811 B·s (diff 4,154,497 B·s, 0.67%) | CPU/net 0 diff; memory 0.67% (allowed 2% = 12,377,456) | Host totals match reference | ✅ ([`tamper-42.log`](./docs/results/tamper-42.log)) |
+| Random torture (50 cycles, seed 42) | within reference + pre-declared bounds | **PASS** in 129.4 s: 4 agent kills, 9 collector restarts, 4 hibernate + 4 wake, 2 forks, 8 load actions, 8 replay batches (80 duplicates), 499 samples; all 14 checks pass. Reference deltas: CPU 5.590 s vs 5.100 s (diff 0.490 s ≤ allowed 4.208 s with 21 events), RX 3,094 B both, TX 403,556 B both, memory 1,340,442,886 vs 1,333,469,189 B·s (diff 0.52% ≤ 2%); max state poll 432 ms; max loss 753 ms; 4 wake-race rises resolved to Running, 0 unexplained; SQLite ok | CPU 0.49 s diff within 1% + 5 s/event tail; net 0 B diff; memory 0.52%; state/loss ≤5 s | Pre-declared tolerances | ✅ ([`run-42.md`](./docs/results/run-42.md), [`run-42.json`](./docs/results/run-42.json)) |
 
 **Published error margins:** CPU ≤1% of reference + ≤5 s tail per crash/hibernate event; network ≤1% of reference + ≤5 s of reference-rate bytes per event; memory integral ≤2% of reference byte-seconds with gaps clamped and never extrapolated; state transitions within measured poll latency (≤5 s); every gap/crash event has a `losses` row with `max_lost_ms` ≤5 s; negative control must fail by double count. Thresholds were fixed before the runs and not changed afterwards.
 
@@ -482,7 +496,7 @@ Being explicit about this is part of the success criteria. This list includes th
 - **Results table:** above and in [`docs/results.md`](./docs/results.md), copied from raw reports under [`docs/results/`](./docs/results/); independent reference reports and raw logs are committed.
 - **Screenshots:** curated evidence in [`docs/screenshots/`](./docs/screenshots/README.md), linked from this README and rendered from the recorded raw command outputs (text logs remain the primary evidence). All 16 captured images in sequence with explanations are in the single-file [`walkthrough PDF`](./docs/screenshots/virtax-meter-screenshots-walkthrough.pdf) (and [`WALKTHROUGH.md`](./docs/screenshots/WALKTHROUGH.md)).
 - **Video (2:54):** [GitHub release asset MP4](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/download/demo-v1/virtax-meter-demo.mp4) ([release page](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/tag/demo-v1)); chapters, commands shown and source evidence in [`docs/results/video.md`](./docs/results/video.md).
-- **Submission:** hand-in in progress at <https://virtax.dev/hackathon/submit/>; confirmation will be saved in [`docs/submission.md`](./docs/submission.md).
+- **Submission:** hand-in prepared for <https://virtax.dev/hackathon/submit/>; status, links and confirmation tracked in [`docs/submission.md`](./docs/submission.md).
 - **Video contents (actual 2:54):**
 
 | Time | Chapter |
@@ -509,4 +523,4 @@ Being explicit about this is part of the success criteria. This list includes th
 
 ![Dedupe-off negative control FAIL as designed](docs/screenshots/14-c7-negctl-fail.png)
 
-Day-by-day build plan and the cross-testing matrix are in [`plan.md`](./plan.md). Ordered commands, file paths and verification gates are in [`RUNBOOK.md`](./RUNBOOK.md).
+Day-by-day build plan and the cross-testing matrix are in [`docs/plan.md`](./docs/plan.md). Ordered commands, file paths and verification gates are in [`docs/runbook.md`](./docs/runbook.md). All documentation is indexed in [`docs/README.md`](./docs/README.md).

@@ -1,4 +1,4 @@
-//! Property tests P1–P7 from plan.md. Each property runs 10,000 randomized
+//! Property tests P1–P7 from docs/plan.md. Each property runs 10,000 randomized
 //! cases (release runs are fast; debug is still only a few seconds).
 
 use meter_core::{

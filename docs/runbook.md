@@ -1,6 +1,6 @@
 # virtax-meter — execution runbook (27 Dec → 31 Dec 2026)
 
-Companion to [`README.md`](./README.md) and [`plan.md`](./plan.md). This is the **ordered list of commands, files and gates** to execute from today to submission.
+Companion to [`README.md`](../README.md) and [`plan.md`](./plan.md). This is the **ordered list of commands, files and gates** to execute from today to submission.
 
 **Rule:** do not cross a **GATE** until its checkbox passes. If a gate fails, stop, record what failed in `docs/day1-findings.md` or `docs/results.md`, and apply that phase's fallback/cut line. No silent workarounds.
 
@@ -39,58 +39,27 @@ Runtime files created while testing (all outside git):
 └── vmm.before / vmm.after                   # pgrep snapshots
 ```
 
-Final repo tree (files you will create — check them off as they appear):
+Final repo layout (see the live index in [`docs/README.md`](./README.md)):
 
 ```text
-virtax-hostmeter/
-├── Cargo.toml                               # workspace (members: core, agent, collector, cli)
-├── Cargo.lock
-├── .gitignore
+virtax-meter/
 ├── README.md
-├── RUNBOOK.md                               # this file
-├── plan.md
-├── scripts/
-│   ├── dev-check.sh                         # fmt + clippy + test
-│   ├── probe.sh                             # raw day-one host probe (run as root on server)
-│   ├── quickstart.sh                        # clean demo: cluster -> live meter -> usage
-│   ├── torture.sh                           # runs torture + negative control + tamper
-│   └── tamper.sh                            # runs inside guest as root
-├── crates/
-│   ├── core/                                # pure counting logic, no I/O
-│   │   ├── Cargo.toml
-│   │   ├── src/{lib,types,delta,dedupe,memory,state,loss}.rs
-│   │   └── tests/properties.rs
-│   ├── agent/
-│   │   ├── Cargo.toml
-│   │   ├── src/{lib,config,metadata,proc_source,net_source,identity,sampler,state_store,spool,sender}.rs
-│   │   ├── examples/{probe_machine,event_probe}.rs
-│   │   └── tests/
-│   │       ├── agent_flow.rs
-│   │       └── fixtures/{proc/…, sys/class/net/…, vx/…}
-│   ├── collector/
-│   │   ├── Cargo.toml
-│   │   ├── src/{lib,db,schema.sql,ingest,query,state,api}.rs
-│   │   └── tests/{ingest_model,retry_storm,concurrency}.rs
-│   └── cli/
-│       ├── Cargo.toml
-│       ├── src/main.rs                      # clap: agent | collector | usage | torture
-│       ├── src/torture.rs
-│       ├── src/bin/refmeter.rs              # independent 200 ms reference meter
-│       └── tests/cli.rs
+├── Cargo.toml / Cargo.lock
+├── crates/{core,agent,collector,cli}/
+├── scripts/                            # quickstart, probe, torture, known-load, tamper, dev-check
 └── docs/
-    ├── day1-findings.md                     # answered mapping/memory/state questions
-    ├── day1/{probe.txt,sdk-events.log,…}    # raw captured text evidence
-    ├── screenshots/
-    │   ├── README.md                        # index: caption, gate, command shown
-    │   └── NN-<gate>-<subject>.png          # curated screenshots (see plan below)
-    ├── results.md                           # measured error table
-    ├── submission.md                        # submission confirmation / links
-    └── results/
-        ├── tolerances.md                    # thresholds committed BEFORE runs
-        ├── run-<seed>.json / run-<seed>.md
-        ├── negctl-<seed>.json               # dedupe-off must fail
-        ├── ref-<seed>.json
-        └── tamper-<seed>.log
+    ├── README.md                       # documentation index
+    ├── architecture_diagram.md
+    ├── results.md
+    ├── day1-findings.md
+    ├── day1/                           # raw probes
+    ├── day2/                           # raw live runs
+    ├── results/                        # tolerances + C7 reports/logs + video.md
+    ├── screenshots/                    # PNGs + README index + WALKTHROUGH + PDF
+    ├── plan.md
+    ├── runbook.md
+    ├── boxd-cheatsheet.md
+    └── submission.md
 ```
 
 ## Evidence and screenshot capture plan
@@ -458,7 +427,7 @@ Create empty placeholders for fixtures later: `crates/agent/tests/fixtures/proc/
 [laptop] rsync -az --delete --exclude target --exclude .git --exclude '.virtax-state' --exclude '*.db' --exclude run \
   ./ virtax-worker:~/virtax-meter/
 [laptop] ssh virtax-worker 'cd ~/virtax-meter && source ~/.cargo/env && ./scripts/dev-check.sh'
-[laptop] git add .gitignore Cargo.toml Cargo.lock crates docs scripts RUNBOOK.md README.md plan.md
+[laptop] git add .gitignore Cargo.toml Cargo.lock crates docs scripts README.md
 [laptop] git commit -m "C0: Rust workspace, fixtures skeleton, runbook"
 ```
 
@@ -479,7 +448,7 @@ Create empty placeholders for fixtures later: `crates/agent/tests/fixtures/proc/
 | `crates/core/src/state.rs` | `StateEvent`, `fold_state(events)` → `running_ms`, `hibernated_ms`, `unobserved_ms` covering full range; duplicate/out-of-order handling |
 | `crates/core/src/loss.rs` | `max_lost_ms(event_kind, interval)` and loss-note builders |
 | `crates/core/src/lib.rs` | re-exports; **no I/O, no async, no clock reads** |
-| `crates/core/tests/properties.rs` | proptest P1–P7 from `plan.md` (10k cases) |
+| `crates/core/tests/properties.rs` | proptest P1–P7 from `docs/plan.md` (10k cases) |
 
 Rules to encode exactly (from `README.md` §4): dedupe key `(machine_id, agent_id, epoch, seq)`; lower counter with same gen → restart-from-zero delta + anomaly; new gen → full value as delta; first-seen new source → delta = value; first-seen existing source under a new epoch → baseline = value, delta = 0 + loss note; stale seq rejected; trapezoid clamped at `max_gap` with remainder as `unobserved`; conservation `running + hibernated + unobserved == wall`.
 
@@ -495,7 +464,7 @@ Rules to encode exactly (from `README.md` §4): dedupe key `(machine_id, agent_i
 
 **GATE G1:**
 
-- [ ] All unit tests from `plan.md` C1 pass (normal/reset/new-gen/first-seen variants; dedupe decisions; trapezoid gap cases; state fold cases; overflow/u64::MAX/zero/equal values).
+- [ ] All unit tests from `docs/plan.md` C1 pass (normal/reset/new-gen/first-seen variants; dedupe decisions; trapezoid gap cases; state fold cases; overflow/u64::MAX/zero/equal values).
 - [ ] P1–P7 property tests pass at 10k randomized cases.
 - [ ] `core` has no I/O/async imports and no floating-point arithmetic.
 - [ ] `./scripts/dev-check.sh` green on server.
@@ -1022,7 +991,7 @@ path = "src/bin/refmeter.rs"
 
 - Seeded RNG (`--seed`, record it) picks actions among: wait, hibernate, wake, fork (then clean up old fork before creating another to bound resources), kill -9 agent + restart, restart collector, replay/duplicate HTTP batches, add CPU/net load in guest.
 - Load generator inside machine: CPU burn for known time, network bytes to a receiver (M2) or public endpoint, hold known memory; record intended work/timeline for the oracle.
-- At checkpoints query `usage` API + read reference meter + timeline; assert invariants I1–I8 from `plan.md`: monotonic totals; meter ≈ reference + Σ allowed tail losses; fork machine starts at zero independent of parent; running/hibernated match timeline within bound; every loss owned in `losses`; conservation of time.
+- At checkpoints query `usage` API + read reference meter + timeline; assert invariants I1–I8 from `docs/plan.md`: monotonic totals; meter ≈ reference + Σ allowed tail losses; fork machine starts at zero independent of parent; running/hibernated match timeline within bound; every loss owned in `losses`; conservation of time.
 - Writes `docs/results/run-<seed>.json` and `run-<seed>.md` with: seed, cycles, action timeline, reference vs meter table, per-check pass/fail, loss ledger excerpt, and raw paths.
 - **Negative control mode:** run collector with `--unsafe-disable-dedupe` and force duplicate replays; driver must report **FAIL/double-count detected** and write `docs/results/negctl-<seed>.json` with nonzero difference. It must be obvious the protection is doing real work.
 
@@ -1190,7 +1159,7 @@ Upload (unlisted/YouTube or direct file) and put link in README §10 before subm
 
 ## 10. If you fall behind — cut lines (in order)
 
-From `plan.md`; apply early, not at 23:59:
+From `docs/plan.md`; apply early, not at 23:59:
 
 1. **Never cut:** torture test, dedupe-off negative control, tamper proof, live `usage` demo, measured error table.
 2. **Cut measured memory first:** report allocated/configured memory clearly labelled instead of VMM PSS if PSS semantics don't hold up; keep CPU, net, state time, dedupe.
