@@ -243,8 +243,9 @@ fn sqlite_ingest_matches_core_ledger_across_scripted_stream() -> Result<()> {
                 SourceReading::net_tx("tap0", "if=2,name=virtax-xb", 45),
             ],
         ),
-        // State lost: every source rebaselines with zero delta and a bounded
-        // loss note; memory is not integrated across the blind window.
+        // State lost: counters rebaseline with zero delta and a bounded loss
+        // note; the memory gauge still integrates across the short gap (both
+        // observed states are Running) under the normal max_gap clamp.
         sample(
             "m1",
             "a1",

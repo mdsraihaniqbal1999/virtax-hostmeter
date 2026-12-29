@@ -1,0 +1,17 @@
+{
+  "active_taps": [
+    "virtax-xb7fbf67"
+  ],
+  "active_vmm_pids": [
+    41649
+  ],
+  "cpu_ns": 5110000000,
+  "machine_id": "mch_9eb5857f020203808e05",
+  "memory_byte_ms": 1347208375386,
+  "memory_byte_seconds": 1347208375,
+  "net_rx_bytes": 3094,
+  "net_tx_bytes": 403556,
+  "note": "independent reference meter: own parsers, 200 ms samples, no dedupe/spool",
+  "ticks": 618,
+  "updated_at_ms": 1798523588537
+}

@@ -320,57 +320,58 @@ pub fn ingest_sample(
         "hibernated" => RunState::Hibernated,
         _ => RunState::Unknown,
     });
-    if !sample.state_lost {
-        if let (Some(prev_mono), Some(prev_bytes)) = (prev_mem_mono, prev_mem_bytes) {
-            let prev_mono = u64::try_from(prev_mono).unwrap_or(0);
-            let prev_bytes = u64::try_from(prev_bytes).unwrap_or(0);
-            if previous_state == Some(RunState::Running) && sample.state == RunState::Running {
-                let integrated = integrate_memory(
-                    (prev_mono, prev_bytes),
-                    (sample.mono_ns, mem_total),
-                    opts.max_gap_ns,
-                );
-                deltas.memory_byte_ns = integrated.byte_ns.0;
-                deltas.unobserved_ns = u128::from(integrated.unobserved_ns);
-                if integrated.unobserved_ns > 0 {
-                    let note = LossNote::memory_gap(
-                        sample.machine_id.clone(),
-                        sample.ts_ms,
-                        integrated.unobserved_ns,
-                        "memory gap exceeded max_gap; remainder left unobserved",
-                    );
-                    insert_loss(&tx, &note)?;
-                }
-            } else if previous_state != Some(sample.state)
-                && (previous_state == Some(RunState::Running) || sample.state == RunState::Running)
-            {
-                // Hibernated machines have no resident VMM memory, and an
-                // unknown state is not a running VMM. Never let the trapezoid
-                // invent memory across a state transition; record the bounded
-                // transition gap instead.
-                let bound_ms = unobserved_window_ms.min(opts.sample_interval_ms);
-                let reason = if previous_state == Some(RunState::Hibernated)
-                    || sample.state == RunState::Hibernated
-                {
-                    LossReason::HibernateGap
-                } else {
-                    LossReason::MemoryGap
-                };
-                let from = previous_state.map_or("none", RunState::as_str);
-                let note = LossNote::new(
+    if let (Some(prev_mono), Some(prev_bytes)) = (prev_mem_mono, prev_mem_bytes) {
+        let prev_mono = u64::try_from(prev_mono).unwrap_or(0);
+        let prev_bytes = u64::try_from(prev_bytes).unwrap_or(0);
+        if previous_state == Some(RunState::Running) && sample.state == RunState::Running {
+            // The gauge endpoints are valid even when the agent lost its
+            // baseline state; integrate the clamped trapezoid instead of
+            // dropping a short crash gap. Counters still rebaseline.
+            let integrated = integrate_memory(
+                (prev_mono, prev_bytes),
+                (sample.mono_ns, mem_total),
+                opts.max_gap_ns,
+            );
+            deltas.memory_byte_ns = integrated.byte_ns.0;
+            deltas.unobserved_ns = u128::from(integrated.unobserved_ns);
+            if integrated.unobserved_ns > 0 {
+                let note = LossNote::memory_gap(
                     sample.machine_id.clone(),
-                    reason,
                     sample.ts_ms,
-                    bound_ms,
-                    format!(
-                        "memory not integrated across {} -> {} state transition; \
-                         up to {bound_ms} ms of memory integral left unobserved",
-                        from,
-                        sample.state.as_str()
-                    ),
+                    integrated.unobserved_ns,
+                    "memory gap exceeded max_gap; remainder left unobserved",
                 );
                 insert_loss(&tx, &note)?;
             }
+        } else if previous_state != Some(sample.state)
+            && (previous_state == Some(RunState::Running) || sample.state == RunState::Running)
+        {
+            // Hibernated machines have no resident VMM memory, and an
+            // unknown state is not a running VMM. Never let the trapezoid
+            // invent memory across a state transition; record the bounded
+            // transition gap instead.
+            let bound_ms = unobserved_window_ms.min(opts.sample_interval_ms);
+            let reason = if previous_state == Some(RunState::Hibernated)
+                || sample.state == RunState::Hibernated
+            {
+                LossReason::HibernateGap
+            } else {
+                LossReason::MemoryGap
+            };
+            let from = previous_state.map_or("none", RunState::as_str);
+            let note = LossNote::new(
+                sample.machine_id.clone(),
+                reason,
+                sample.ts_ms,
+                bound_ms,
+                format!(
+                    "memory not integrated across {} -> {} state transition; \
+                     up to {bound_ms} ms of memory integral left unobserved",
+                    from,
+                    sample.state.as_str()
+                ),
+            );
+            insert_loss(&tx, &note)?;
         }
     }
     let prev_mem_mono_new = u64_to_i64(sample.mono_ns, "mono_ns")?;

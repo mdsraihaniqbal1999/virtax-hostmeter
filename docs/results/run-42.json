@@ -1,0 +1,2466 @@
+{
+  "action_counts": {
+    "fork": 2,
+    "hibernate": 4,
+    "kill_agent": 4,
+    "load": 8,
+    "replay": 8,
+    "restart_collector": 9,
+    "wait": 15
+  },
+  "anomalies": [
+    {
+      "count": 4,
+      "kind": "counter_rose_while_hibernated"
+    },
+    {
+      "count": 8,
+      "kind": "generation_changed"
+    }
+  ],
+  "baseline_reference": {
+    "active_taps": [
+      "virtax-xb7fbf67"
+    ],
+    "active_vmm_pids": [
+      23801
+    ],
+    "cpu_ns": 10000000,
+    "machine_id": "mch_9eb5857f020203808e05",
+    "memory_byte_seconds": 13739186,
+    "net_rx_bytes": 0,
+    "net_tx_bytes": 0,
+    "ticks": 4,
+    "updated_at_ms": 1798523460001
+  },
+  "baseline_usage": {
+    "cpu_ns": 10000000,
+    "hibernated_ms": 0,
+    "machine_id": "mch_9eb5857f020203808e05",
+    "max_lost_ms": 250,
+    "memory_byte_seconds": 28679223,
+    "net_rx_bytes": 0,
+    "net_tx_bytes": 0,
+    "running_ms": 1256,
+    "samples_accepted": 6,
+    "unobserved_ms": 0,
+    "updated_at_ms": 1798523459883
+  },
+  "checkpoints": [
+    {
+      "at_ms": 1798523460079,
+      "label": "baseline",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          23801
+        ],
+        "cpu_ns": 10000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 13739186,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 4,
+        "updated_at_ms": 1798523460001
+      },
+      "usage": {
+        "cpu_ns": 10000000,
+        "hibernated_ms": 0,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 28679223,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 1256,
+        "samples_accepted": 6,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523459883
+      }
+    },
+    {
+      "at_ms": 1798523460572,
+      "label": "cycle-1",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          23801
+        ],
+        "cpu_ns": 10000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 22878603,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 6,
+        "updated_at_ms": 1798523460421
+      },
+      "usage": {
+        "cpu_ns": 10000000,
+        "hibernated_ms": 0,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 40149524,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 1758,
+        "samples_accepted": 8,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523460385
+      }
+    },
+    {
+      "at_ms": 1798523460934,
+      "label": "cycle-2",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          23801
+        ],
+        "cpu_ns": 10000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 32018247,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 8,
+        "updated_at_ms": 1798523460820
+      },
+      "usage": {
+        "cpu_ns": 10000000,
+        "hibernated_ms": 0,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 51588659,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 2259,
+        "samples_accepted": 10,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523460886
+      }
+    },
+    {
+      "at_ms": 1798523462249,
+      "label": "cycle-3",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 10000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 36589665,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 14,
+        "updated_at_ms": 1798523462198
+      },
+      "usage": {
+        "cpu_ns": 10000000,
+        "hibernated_ms": 240,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 56386736,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 3242,
+        "samples_accepted": 14,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523462109
+      }
+    },
+    {
+      "at_ms": 1798523463506,
+      "label": "cycle-4",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          24861
+        ],
+        "cpu_ns": 40000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 42971412,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 18,
+        "updated_at_ms": 1798523463322
+      },
+      "usage": {
+        "cpu_ns": 200000000,
+        "hibernated_ms": 1250,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 59288876,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 3479,
+        "samples_accepted": 18,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523463356
+      }
+    },
+    {
+      "at_ms": 1798523464685,
+      "label": "cycle-5",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 50000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 45426525,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 23,
+        "updated_at_ms": 1798523464537
+      },
+      "usage": {
+        "cpu_ns": 210000000,
+        "hibernated_ms": 1473,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 65388491,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 4414,
+        "samples_accepted": 22,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523464514
+      }
+    },
+    {
+      "at_ms": 1798523469193,
+      "label": "cycle-6",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 50000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 45426525,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 46,
+        "updated_at_ms": 1798523469118
+      },
+      "usage": {
+        "cpu_ns": 210000000,
+        "hibernated_ms": 5981,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 65388491,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 4414,
+        "samples_accepted": 40,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523469022
+      }
+    },
+    {
+      "at_ms": 1798523473604,
+      "label": "cycle-7",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 50000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 45426525,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 68,
+        "updated_at_ms": 1798523473539
+      },
+      "usage": {
+        "cpu_ns": 210000000,
+        "hibernated_ms": 10468,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 65388491,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 4414,
+        "samples_accepted": 58,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523473509
+      }
+    },
+    {
+      "at_ms": 1798523479218,
+      "label": "cycle-8",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 50000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 45426525,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 96,
+        "updated_at_ms": 1798523479115
+      },
+      "usage": {
+        "cpu_ns": 210000000,
+        "hibernated_ms": 15959,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 65388491,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 4414,
+        "samples_accepted": 80,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523479000
+      }
+    },
+    {
+      "at_ms": 1798523479715,
+      "label": "cycle-9",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 50000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 45426525,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 98,
+        "updated_at_ms": 1798523479534
+      },
+      "usage": {
+        "cpu_ns": 210000000,
+        "hibernated_ms": 16481,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 65388491,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 4414,
+        "samples_accepted": 82,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523479522
+      }
+    },
+    {
+      "at_ms": 1798523480239,
+      "label": "cycle-10",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 50000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 45426525,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 101,
+        "updated_at_ms": 1798523480104
+      },
+      "usage": {
+        "cpu_ns": 210000000,
+        "hibernated_ms": 16970,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 65388491,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 4414,
+        "samples_accepted": 84,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523480011
+      }
+    },
+    {
+      "at_ms": 1798523480606,
+      "label": "cycle-11",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 50000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 45426525,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 103,
+        "updated_at_ms": 1798523480530
+      },
+      "usage": {
+        "cpu_ns": 210000000,
+        "hibernated_ms": 17472,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 65388491,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 4414,
+        "samples_accepted": 86,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523480513
+      }
+    },
+    {
+      "at_ms": 1798523487414,
+      "label": "cycle-12",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 50000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 45426525,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 137,
+        "updated_at_ms": 1798523487306
+      },
+      "usage": {
+        "cpu_ns": 210000000,
+        "hibernated_ms": 24206,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 65388491,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 4414,
+        "samples_accepted": 113,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523487247
+      }
+    },
+    {
+      "at_ms": 1798523487775,
+      "label": "cycle-13",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 50000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 45426525,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 139,
+        "updated_at_ms": 1798523487731
+      },
+      "usage": {
+        "cpu_ns": 210000000,
+        "hibernated_ms": 24479,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 65388491,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 4414,
+        "samples_accepted": 114,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523487520
+      }
+    },
+    {
+      "at_ms": 1798523488926,
+      "label": "cycle-14",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40469
+        ],
+        "cpu_ns": 60000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 52263719,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "ticks": 143,
+        "updated_at_ms": 1798523488845
+      },
+      "usage": {
+        "cpu_ns": 370000000,
+        "hibernated_ms": 25500,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 68236545,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 4647,
+        "samples_accepted": 118,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523488774
+      }
+    },
+    {
+      "at_ms": 1798523494705,
+      "label": "cycle-15",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40469
+        ],
+        "cpu_ns": 80000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 125661323,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 172,
+        "updated_at_ms": 1798523494628
+      },
+      "usage": {
+        "cpu_ns": 390000000,
+        "hibernated_ms": 25500,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 140490577,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 10369,
+        "samples_accepted": 141,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523494496
+      }
+    },
+    {
+      "at_ms": 1798523497151,
+      "label": "cycle-16",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40469
+        ],
+        "cpu_ns": 2040000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 162570612,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 179,
+        "updated_at_ms": 1798523496960
+      },
+      "usage": {
+        "cpu_ns": 2350000000,
+        "hibernated_ms": 25500,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 179012878,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 12806,
+        "samples_accepted": 148,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523496933
+      }
+    },
+    {
+      "at_ms": 1798523504877,
+      "label": "cycle-17",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40469
+        ],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 292538959,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 218,
+        "updated_at_ms": 1798523504722
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 25500,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 250,
+        "memory_byte_seconds": 306859666,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 20505,
+        "samples_accepted": 179,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523504632
+      }
+    },
+    {
+      "at_ms": 1798523505599,
+      "label": "cycle-18",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40469
+        ],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 305845958,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 222,
+        "updated_at_ms": 1798523505535
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 25500,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 319436286,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 21262,
+        "samples_accepted": 181,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523505389
+      }
+    },
+    {
+      "at_ms": 1798523506011,
+      "label": "cycle-19",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40469
+        ],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 312498031,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 224,
+        "updated_at_ms": 1798523505932
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 25500,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 327555240,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 21750,
+        "samples_accepted": 183,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523505877
+      }
+    },
+    {
+      "at_ms": 1798523506614,
+      "label": "cycle-20",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40469
+        ],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 322477852,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 227,
+        "updated_at_ms": 1798523506532
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 25500,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 335940607,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 22254,
+        "samples_accepted": 185,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523506381
+      }
+    },
+    {
+      "at_ms": 1798523507993,
+      "label": "cycle-21",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 325824425,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 233,
+        "updated_at_ms": 1798523507946
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 25732,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 343534427,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 23471,
+        "samples_accepted": 190,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523507830
+      }
+    },
+    {
+      "at_ms": 1798523516297,
+      "label": "cycle-22",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 325824425,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 274,
+        "updated_at_ms": 1798523516123
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 33960,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 343534427,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 23471,
+        "samples_accepted": 223,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523516058
+      }
+    },
+    {
+      "at_ms": 1798523517023,
+      "label": "cycle-23",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 325824425,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 278,
+        "updated_at_ms": 1798523516935
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 34697,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 343534427,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 23471,
+        "samples_accepted": 225,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523516795
+      }
+    },
+    {
+      "at_ms": 1798523517736,
+      "label": "cycle-24",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 325824425,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 281,
+        "updated_at_ms": 1798523517559
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 35448,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 343534427,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 23471,
+        "samples_accepted": 228,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523517546
+      }
+    },
+    {
+      "at_ms": 1798523518101,
+      "label": "cycle-25",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 325824425,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 283,
+        "updated_at_ms": 1798523517930
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 35932,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 343534427,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 23471,
+        "samples_accepted": 230,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523518030
+      }
+    },
+    {
+      "at_ms": 1798523523130,
+      "label": "cycle-26",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 325824425,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 309,
+        "updated_at_ms": 1798523523127
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 40937,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 343534427,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 23471,
+        "samples_accepted": 250,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523523035
+      }
+    },
+    {
+      "at_ms": 1798523523491,
+      "label": "cycle-27",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 325824425,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 310,
+        "updated_at_ms": 1798523523338
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 41194,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 343534427,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 23471,
+        "samples_accepted": 251,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523523292
+      }
+    },
+    {
+      "at_ms": 1798523523995,
+      "label": "cycle-28",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 2060000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 325824425,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 313,
+        "updated_at_ms": 1798523523943
+      },
+      "usage": {
+        "cpu_ns": 2370000000,
+        "hibernated_ms": 41699,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 343534427,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 23471,
+        "samples_accepted": 253,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523523797
+      }
+    },
+    {
+      "at_ms": 1798523525242,
+      "label": "cycle-29",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40977
+        ],
+        "cpu_ns": 2200000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 335164189,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 317,
+        "updated_at_ms": 1798523525091
+      },
+      "usage": {
+        "cpu_ns": 2530000000,
+        "hibernated_ms": 42746,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 346306222,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 23699,
+        "samples_accepted": 257,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523525072
+      }
+    },
+    {
+      "at_ms": 1798523530141,
+      "label": "cycle-30",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40977
+        ],
+        "cpu_ns": 2220000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 397814608,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "ticks": 342,
+        "updated_at_ms": 1798523530097
+      },
+      "usage": {
+        "cpu_ns": 2550000000,
+        "hibernated_ms": 42746,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 408183219,
+        "net_rx_bytes": 42,
+        "net_tx_bytes": 42,
+        "running_ms": 28678,
+        "samples_accepted": 277,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523530051
+      }
+    },
+    {
+      "at_ms": 1798523530606,
+      "label": "cycle-31",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40977
+        ],
+        "cpu_ns": 2270000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 404728925,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "ticks": 344,
+        "updated_at_ms": 1798523530555
+      },
+      "usage": {
+        "cpu_ns": 2600000000,
+        "hibernated_ms": 42746,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 412787210,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "running_ms": 28991,
+        "samples_accepted": 278,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523530364
+      }
+    },
+    {
+      "at_ms": 1798523537701,
+      "label": "cycle-32",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40977
+        ],
+        "cpu_ns": 2300000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 523930156,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "ticks": 379,
+        "updated_at_ms": 1798523537553
+      },
+      "usage": {
+        "cpu_ns": 2630000000,
+        "hibernated_ms": 42746,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 535593144,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "running_ms": 36206,
+        "samples_accepted": 307,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523537579
+      }
+    },
+    {
+      "at_ms": 1798523540104,
+      "label": "cycle-33",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40977
+        ],
+        "cpu_ns": 4050000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 566541208,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "ticks": 388,
+        "updated_at_ms": 1798523540016
+      },
+      "usage": {
+        "cpu_ns": 4380000000,
+        "hibernated_ms": 42746,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 575349889,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "running_ms": 38505,
+        "samples_accepted": 313,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523539878
+      }
+    },
+    {
+      "at_ms": 1798523540472,
+      "label": "cycle-34",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40977
+        ],
+        "cpu_ns": 4050000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 573540298,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "ticks": 390,
+        "updated_at_ms": 1798523540392
+      },
+      "usage": {
+        "cpu_ns": 4380000000,
+        "hibernated_ms": 42746,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 583412063,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "running_ms": 38966,
+        "samples_accepted": 315,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523540339
+      }
+    },
+    {
+      "at_ms": 1798523543839,
+      "label": "cycle-35",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40977
+        ],
+        "cpu_ns": 4860000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 831855209,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "ticks": 405,
+        "updated_at_ms": 1798523543761
+      },
+      "usage": {
+        "cpu_ns": 5190000000,
+        "hibernated_ms": 42746,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 832911444,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "running_ms": 42354,
+        "samples_accepted": 327,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523543727
+      }
+    },
+    {
+      "at_ms": 1798523544449,
+      "label": "cycle-36",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40977
+        ],
+        "cpu_ns": 4860000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 885316434,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "ticks": 408,
+        "updated_at_ms": 1798523544369
+      },
+      "usage": {
+        "cpu_ns": 5190000000,
+        "hibernated_ms": 42746,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 876858064,
+        "net_rx_bytes": 1106,
+        "net_tx_bytes": 201370,
+        "running_ms": 42860,
+        "samples_accepted": 329,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523544233
+      }
+    },
+    {
+      "at_ms": 1798523544854,
+      "label": "cycle-37",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40977
+        ],
+        "cpu_ns": 4880000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 920309244,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 410,
+        "updated_at_ms": 1798523544780
+      },
+      "usage": {
+        "cpu_ns": 5210000000,
+        "hibernated_ms": 42746,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 920729316,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 43364,
+        "samples_accepted": 331,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523544737
+      }
+    },
+    {
+      "at_ms": 1798523545568,
+      "label": "cycle-38",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          40977
+        ],
+        "cpu_ns": 4880000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 972984262,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 413,
+        "updated_at_ms": 1798523545380
+      },
+      "usage": {
+        "cpu_ns": 5210000000,
+        "hibernated_ms": 42746,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 972844152,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 43961,
+        "samples_accepted": 333,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523545334
+      }
+    },
+    {
+      "at_ms": 1798523546938,
+      "label": "cycle-39",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 4910000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 985068190,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 419,
+        "updated_at_ms": 1798523546913
+      },
+      "usage": {
+        "cpu_ns": 5240000000,
+        "hibernated_ms": 42983,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1007049192,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 45185,
+        "samples_accepted": 338,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523546795
+      }
+    },
+    {
+      "at_ms": 1798523553823,
+      "label": "cycle-40",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 4910000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 985068190,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 453,
+        "updated_at_ms": 1798523553751
+      },
+      "usage": {
+        "cpu_ns": 5240000000,
+        "hibernated_ms": 49972,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1007049192,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 45185,
+        "samples_accepted": 366,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523553784
+      }
+    },
+    {
+      "at_ms": 1798523554186,
+      "label": "cycle-41",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 4910000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 985068190,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 455,
+        "updated_at_ms": 1798523554125
+      },
+      "usage": {
+        "cpu_ns": 5240000000,
+        "hibernated_ms": 50216,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1007049192,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 45185,
+        "samples_accepted": 367,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523554028
+      }
+    },
+    {
+      "at_ms": 1798523554552,
+      "label": "cycle-42",
+      "reference": {
+        "active_taps": [],
+        "active_vmm_pids": [],
+        "cpu_ns": 4910000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 985068190,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 457,
+        "updated_at_ms": 1798523554548
+      },
+      "usage": {
+        "cpu_ns": 5240000000,
+        "hibernated_ms": 50710,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1007049192,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 45185,
+        "samples_accepted": 369,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523554522
+      }
+    },
+    {
+      "at_ms": 1798523557929,
+      "label": "cycle-43",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          41649
+        ],
+        "cpu_ns": 4950000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 1015148283,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 470,
+        "updated_at_ms": 1798523557877
+      },
+      "usage": {
+        "cpu_ns": 5430000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1033190083,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 47564,
+        "samples_accepted": 379,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523557764
+      }
+    },
+    {
+      "at_ms": 1798523563709,
+      "label": "cycle-44",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          41649
+        ],
+        "cpu_ns": 4990000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 1074191152,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 498,
+        "updated_at_ms": 1798523563582
+      },
+      "usage": {
+        "cpu_ns": 5470000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1092390819,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 53327,
+        "samples_accepted": 402,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523563527
+      }
+    },
+    {
+      "at_ms": 1798523569797,
+      "label": "cycle-45",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          41649
+        ],
+        "cpu_ns": 5010000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 1137369245,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 528,
+        "updated_at_ms": 1798523569589
+      },
+      "usage": {
+        "cpu_ns": 5490000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1155623155,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 59336,
+        "samples_accepted": 426,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523569536
+      }
+    },
+    {
+      "at_ms": 1798523576721,
+      "label": "cycle-46",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          41649
+        ],
+        "cpu_ns": 5030000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 1211334392,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 563,
+        "updated_at_ms": 1798523576598
+      },
+      "usage": {
+        "cpu_ns": 5510000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1229485942,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 66337,
+        "samples_accepted": 454,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523576537
+      }
+    },
+    {
+      "at_ms": 1798523577445,
+      "label": "cycle-47",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          41649
+        ],
+        "cpu_ns": 5030000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 1219819358,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 567,
+        "updated_at_ms": 1798523577407
+      },
+      "usage": {
+        "cpu_ns": 5510000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1236972969,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 67043,
+        "samples_accepted": 456,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523577243
+      }
+    },
+    {
+      "at_ms": 1798523580147,
+      "label": "cycle-48",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          41649
+        ],
+        "cpu_ns": 5070000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 1251992538,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 577,
+        "updated_at_ms": 1798523580027
+      },
+      "usage": {
+        "cpu_ns": 5550000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1270721964,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 69838,
+        "samples_accepted": 465,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523580038
+      }
+    },
+    {
+      "at_ms": 1798523580765,
+      "label": "cycle-49",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          41649
+        ],
+        "cpu_ns": 5080000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 1259136868,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 580,
+        "updated_at_ms": 1798523580663
+      },
+      "usage": {
+        "cpu_ns": 5560000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1276508367,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 70353,
+        "samples_accepted": 467,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523580553
+      }
+    },
+    {
+      "at_ms": 1798523588328,
+      "label": "cycle-50",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          41649
+        ],
+        "cpu_ns": 5110000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 1344531299,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 617,
+        "updated_at_ms": 1798523588221
+      },
+      "usage": {
+        "cpu_ns": 5590000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1363766527,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 78098,
+        "samples_accepted": 498,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523588298
+      }
+    },
+    {
+      "at_ms": 1798523588794,
+      "label": "final",
+      "reference": {
+        "active_taps": [
+          "virtax-xb7fbf67"
+        ],
+        "active_vmm_pids": [
+          41649
+        ],
+        "cpu_ns": 5110000000,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "memory_byte_seconds": 1347208375,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "ticks": 618,
+        "updated_at_ms": 1798523588537
+      },
+      "usage": {
+        "cpu_ns": 5600000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1369122109,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 78498,
+        "samples_accepted": 499,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523588698
+      }
+    }
+  ],
+  "checks": [
+    {
+      "detail": "all checkpoint snapshots monotonic",
+      "name": "I1 totals monotonic non-decreasing",
+      "pass": true
+    },
+    {
+      "detail": "every checkpoint matched SQLite SUM(deltas)",
+      "name": "I3 API totals equal delta ledger",
+      "pass": true
+    },
+    {
+      "detail": "running+hib+unobserved == covered wall time at every checkpoint",
+      "name": "I4 state time conservation exact",
+      "pass": true
+    },
+    {
+      "detail": "state changes=8 max observed poll=432 ms bound=5000 ms",
+      "name": "state transitions match timeline within poll bound",
+      "pass": true
+    },
+    {
+      "detail": "all losses.max_lost_ms <= 5000",
+      "name": "every loss row bounded <= 5 s",
+      "pass": true
+    },
+    {
+      "detail": "agent_kills=4 state_changes=8 losses=3 losses_owned=true hibernate_gap_present=true",
+      "name": "loss ownership / expected loss kinds present",
+      "pass": true
+    },
+    {
+      "detail": "anomalies=[Object {\"count\": Number(4), \"kind\": String(\"counter_rose_while_hibernated\")}, Object {\"count\": Number(8), \"kind\": String(\"generation_changed\")}] unexplained_hibernated_rises=0",
+      "name": "no unexplained anomalies (wake-race rises must resolve to running within poll bound)",
+      "pass": true
+    },
+    {
+      "detail": "2 fork observations passed",
+      "name": "I5 fork child starts empty and accrues independently",
+      "pass": true
+    },
+    {
+      "detail": "8 batches / 80 duplicate deliveries, all duplicate",
+      "name": "replay/dedupe zero effect on accepted usage",
+      "pass": true
+    },
+    {
+      "detail": "meter=5590000000 ref=5100000000 diff=490000000 allowed=4208124558 (events=21, elapsed_ms=128815)",
+      "name": "reference CPU within 1% + 5s tail per event",
+      "pass": true
+    },
+    {
+      "detail": "meter=3094 ref=3094 diff=0 allowed=2551",
+      "name": "reference net RX within 1% + 5s tail per event",
+      "pass": true
+    },
+    {
+      "detail": "meter=403556 ref=403556 diff=0 allowed=332982",
+      "name": "reference net TX within 1% + 5s tail per event",
+      "pass": true
+    },
+    {
+      "detail": "meter=1340442886 B*s ref=1333469189 B*s diff=6973697 allowed=26669383",
+      "name": "reference memory integral within 2%",
+      "pass": true
+    },
+    {
+      "detail": "ok",
+      "name": "SQLite integrity_check ok",
+      "pass": true
+    }
+  ],
+  "collector": "http://127.0.0.1:19093",
+  "cycles": 50,
+  "db": "/home/ubuntu/vm-run/live-c7/meter.db",
+  "duration_ms": 129354,
+  "events": {
+    "agent_kills": 4,
+    "collector_restarts": 9,
+    "replay_batches": 8,
+    "replay_deliveries": 80,
+    "samples": 499,
+    "state_changes": 8,
+    "state_events": 499
+  },
+  "final_reference": {
+    "active_taps": [
+      "virtax-xb7fbf67"
+    ],
+    "active_vmm_pids": [
+      41649
+    ],
+    "cpu_ns": 5110000000,
+    "machine_id": "mch_9eb5857f020203808e05",
+    "memory_byte_seconds": 1347208375,
+    "net_rx_bytes": 3094,
+    "net_tx_bytes": 403556,
+    "ticks": 618,
+    "updated_at_ms": 1798523588537
+  },
+  "final_usage": {
+    "cpu_ns": 5600000000,
+    "hibernated_ms": 51573,
+    "machine_id": "mch_9eb5857f020203808e05",
+    "max_lost_ms": 753,
+    "memory_byte_seconds": 1369122109,
+    "net_rx_bytes": 3094,
+    "net_tx_bytes": 403556,
+    "running_ms": 78498,
+    "samples_accepted": 499,
+    "unobserved_ms": 0,
+    "updated_at_ms": 1798523588698
+  },
+  "finished_at": "2026-12-29T05:53:08Z",
+  "finished_at_ms": 1798523588818,
+  "fork_evidence": [
+    {
+      "child_after": {
+        "cpu_ns": 160000000,
+        "hibernated_ms": 0,
+        "machine_id": "mch_da9887c74dae380f2c31",
+        "max_lost_ms": 241,
+        "memory_byte_seconds": 7433012,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 110,
+        "running_ms": 761,
+        "samples_accepted": 5,
+        "unobserved_ms": 241,
+        "updated_at_ms": 1798523557514
+      },
+      "child_after_ms": 1798523557569,
+      "child_first": {
+        "cpu_ns": 140000000,
+        "hibernated_ms": 0,
+        "machine_id": "mch_da9887c74dae380f2c31",
+        "max_lost_ms": 0,
+        "memory_byte_seconds": 0,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 0,
+        "samples_accepted": 1,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523556512
+      },
+      "child_id": "mch_da9887c74dae380f2c31",
+      "first_spawn_ms": 1798523556567,
+      "parent_after": {
+        "cpu_ns": 5430000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1030735175,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 47314,
+        "samples_accepted": 378,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523557514
+      },
+      "parent_before": {
+        "cpu_ns": 5390000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1007049192,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 45185,
+        "samples_accepted": 371,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523555385
+      }
+    },
+    {
+      "child_after": {
+        "cpu_ns": 190000000,
+        "hibernated_ms": 0,
+        "machine_id": "mch_27bba86667ff8b933635",
+        "max_lost_ms": 0,
+        "memory_byte_seconds": 10269509,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 110,
+        "running_ms": 998,
+        "samples_accepted": 5,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523579769
+      },
+      "child_after_ms": 1798523579788,
+      "child_first": {
+        "cpu_ns": 180000000,
+        "hibernated_ms": 0,
+        "machine_id": "mch_27bba86667ff8b933635",
+        "max_lost_ms": 0,
+        "memory_byte_seconds": 0,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "running_ms": 0,
+        "samples_accepted": 1,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523578771
+      },
+      "child_id": "mch_27bba86667ff8b933635",
+      "first_spawn_ms": 1798523578786,
+      "parent_after": {
+        "cpu_ns": 5540000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1267677692,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 69569,
+        "samples_accepted": 464,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523579769
+      },
+      "parent_before": {
+        "cpu_ns": 5510000000,
+        "hibernated_ms": 51573,
+        "machine_id": "mch_9eb5857f020203808e05",
+        "max_lost_ms": 753,
+        "memory_byte_seconds": 1239837881,
+        "net_rx_bytes": 3094,
+        "net_tx_bytes": 403556,
+        "running_ms": 67314,
+        "samples_accepted": 457,
+        "unobserved_ms": 0,
+        "updated_at_ms": 1798523577514
+      }
+    }
+  ],
+  "kind": "positive-torture",
+  "loss_excerpt": [
+    {
+      "at_ms": 1798523576999,
+      "detail": "agent state lost; rebaselined net source 'tx:virtax-xb7fbf67'",
+      "id": 74,
+      "max_lost_ms": 712,
+      "reason": "lost_agent_state"
+    },
+    {
+      "at_ms": 1798523576999,
+      "detail": "agent state lost; rebaselined net source 'rx:virtax-xb7fbf67'",
+      "id": 73,
+      "max_lost_ms": 712,
+      "reason": "lost_agent_state"
+    },
+    {
+      "at_ms": 1798523576999,
+      "detail": "agent state lost; rebaselined mem source 'pid=41649'",
+      "id": 72,
+      "max_lost_ms": 712,
+      "reason": "lost_agent_state"
+    },
+    {
+      "at_ms": 1798523576999,
+      "detail": "agent state lost; rebaselined cpu source 'pid=41649'",
+      "id": 71,
+      "max_lost_ms": 712,
+      "reason": "lost_agent_state"
+    },
+    {
+      "at_ms": 1798523555385,
+      "detail": "memory not integrated across hibernated -> running state transition; up to 250 ms of memory integral left unobserved",
+      "id": 60,
+      "max_lost_ms": 250,
+      "reason": "hibernate_gap"
+    },
+    {
+      "at_ms": 1798523555385,
+      "detail": "state hibernated -> running observed after 279 ms (transition timing bound <= min(gap, 250 ms interval))",
+      "id": 59,
+      "max_lost_ms": 250,
+      "reason": "state_transition_latency"
+    },
+    {
+      "at_ms": 1798523546558,
+      "detail": "memory not integrated across running -> hibernated state transition; up to 239 ms of memory integral left unobserved",
+      "id": 58,
+      "max_lost_ms": 239,
+      "reason": "hibernate_gap"
+    },
+    {
+      "at_ms": 1798523546558,
+      "detail": "state running -> hibernated observed after 239 ms (transition timing bound <= min(gap, 250 ms interval))",
+      "id": 57,
+      "max_lost_ms": 239,
+      "reason": "state_transition_latency"
+    },
+    {
+      "at_ms": 1798523545108,
+      "detail": "agent state lost; rebaselined net source 'tx:virtax-xb7fbf67'",
+      "id": 56,
+      "max_lost_ms": 621,
+      "reason": "lost_agent_state"
+    },
+    {
+      "at_ms": 1798523545108,
+      "detail": "agent state lost; rebaselined net source 'rx:virtax-xb7fbf67'",
+      "id": 55,
+      "max_lost_ms": 621,
+      "reason": "lost_agent_state"
+    },
+    {
+      "at_ms": 1798523545108,
+      "detail": "agent state lost; rebaselined mem source 'pid=40977'",
+      "id": 54,
+      "max_lost_ms": 621,
+      "reason": "lost_agent_state"
+    },
+    {
+      "at_ms": 1798523545108,
+      "detail": "agent state lost; rebaselined cpu source 'pid=40977'",
+      "id": 53,
+      "max_lost_ms": 621,
+      "reason": "lost_agent_state"
+    },
+    {
+      "at_ms": 1798523524844,
+      "detail": "memory not integrated across hibernated -> running state transition; up to 245 ms of memory integral left unobserved",
+      "id": 44,
+      "max_lost_ms": 245,
+      "reason": "hibernate_gap"
+    },
+    {
+      "at_ms": 1798523524844,
+      "detail": "state hibernated -> running observed after 245 ms (transition timing bound <= min(gap, 250 ms interval))",
+      "id": 43,
+      "max_lost_ms": 245,
+      "reason": "state_transition_latency"
+    },
+    {
+      "at_ms": 1798523507598,
+      "detail": "memory not integrated across running -> hibernated state transition; up to 235 ms of memory integral left unobserved",
+      "id": 34,
+      "max_lost_ms": 235,
+      "reason": "hibernate_gap"
+    },
+    {
+      "at_ms": 1798523507598,
+      "detail": "state running -> hibernated observed after 235 ms (transition timing bound <= min(gap, 250 ms interval))",
+      "id": 33,
+      "max_lost_ms": 235,
+      "reason": "state_transition_latency"
+    },
+    {
+      "at_ms": 1798523505135,
+      "detail": "agent state lost; rebaselined net source 'tx:virtax-xb7fbf67'",
+      "id": 32,
+      "max_lost_ms": 753,
+      "reason": "lost_agent_state"
+    },
+    {
+      "at_ms": 1798523505135,
+      "detail": "agent state lost; rebaselined net source 'rx:virtax-xb7fbf67'",
+      "id": 31,
+      "max_lost_ms": 753,
+      "reason": "lost_agent_state"
+    },
+    {
+      "at_ms": 1798523505135,
+      "detail": "agent state lost; rebaselined mem source 'pid=40469'",
+      "id": 30,
+      "max_lost_ms": 753,
+      "reason": "lost_agent_state"
+    },
+    {
+      "at_ms": 1798523505135,
+      "detail": "agent state lost; rebaselined cpu source 'pid=40469'",
+      "id": 29,
+      "max_lost_ms": 753,
+      "reason": "lost_agent_state"
+    }
+  ],
+  "losses": [
+    {
+      "count": 8,
+      "max_bound_ms": 250,
+      "reason": "hibernate_gap",
+      "sum_max_lost_ms": 1931
+    },
+    {
+      "count": 16,
+      "max_bound_ms": 753,
+      "reason": "lost_agent_state",
+      "sum_max_lost_ms": 9344
+    },
+    {
+      "count": 8,
+      "max_bound_ms": 250,
+      "reason": "state_transition_latency",
+      "sum_max_lost_ms": 1931
+    }
+  ],
+  "machine": "mch_9eb5857f020203808e05",
+  "max_observed_transition_latency_ms": 432,
+  "raw_paths": {
+    "collector_db": "/home/ubuntu/vm-run/live-c7/meter.db",
+    "reference_final_copy": "/home/ubuntu/virtax-meter/docs/results/ref-42.json"
+  },
+  "reference_comparison": [
+    {
+      "abs_diff": "490000000",
+      "allowed": "4208124558",
+      "meter_delta": 5590000000,
+      "metric": "cpu",
+      "pass": true,
+      "reference_delta": 5100000000
+    },
+    {
+      "abs_diff": "0",
+      "allowed": "2551",
+      "meter_delta": 3094,
+      "metric": "net_rx",
+      "pass": true,
+      "reference_delta": 3094
+    },
+    {
+      "abs_diff": "0",
+      "allowed": "332982",
+      "meter_delta": 403556,
+      "metric": "net_tx",
+      "pass": true,
+      "reference_delta": 403556
+    },
+    {
+      "abs_diff": "6973697",
+      "allowed": "26669383",
+      "meter_delta": 1340442886,
+      "metric": "memory_byte_seconds",
+      "pass": true,
+      "reference_delta": 1333469189
+    }
+  ],
+  "reference_file": "/home/ubuntu/vm-run/live-c7/refmeter.json",
+  "seed": 42,
+  "started_at": "2026-12-29T05:50:59Z",
+  "started_at_ms": 1798523459464,
+  "timeline": [
+    {
+      "action": "restart_collector",
+      "at_ms": 1798523460220,
+      "cycle": 1,
+      "detail": "SIGKILL pid=40296 new_pid=40343 restart_replay_ms=134 samples 6->7",
+      "ok": true
+    },
+    {
+      "action": "replay",
+      "at_ms": 1798523460582,
+      "cycle": 2,
+      "detail": "samples=5 deliveries=10 statuses={\"duplicate\": 10} samples_accepted 8->8 usage_unchanged=true",
+      "ok": true
+    },
+    {
+      "action": "hibernate",
+      "at_ms": 1798523461895,
+      "cycle": 3,
+      "detail": "phase=hibernated cmd_ms=522 observed_poll_ms=397 result={\"machine\":\"mch_9eb5857f020203808e05\",\"phase\":\"hibernated\"}",
+      "ok": true
+    },
+    {
+      "action": "wake",
+      "at_ms": 1798523463152,
+      "cycle": 4,
+      "detail": "phase=running cmd_ms=420 observed_poll_ms=418 result={\"machine\":\"mch_9eb5857f020203808e05\",\"on\":\"worker-0\",\"phase\":\"running\"}",
+      "ok": true
+    },
+    {
+      "action": "hibernate",
+      "at_ms": 1798523464332,
+      "cycle": 5,
+      "detail": "phase=hibernated cmd_ms=488 observed_poll_ms=274 result={\"machine\":\"mch_9eb5857f020203808e05\",\"phase\":\"hibernated\"}",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523468836,
+      "cycle": 6,
+      "detail": "slept 4151 ms (4151 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523473252,
+      "cycle": 7,
+      "detail": "slept 4059 ms (4059 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523478864,
+      "cycle": 8,
+      "detail": "slept 5259 ms (5260 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "restart_collector",
+      "at_ms": 1798523479363,
+      "cycle": 9,
+      "detail": "SIGKILL pid=40343 new_pid=40751 restart_replay_ms=139 samples 80->81",
+      "ok": true
+    },
+    {
+      "action": "restart_collector",
+      "at_ms": 1798523479884,
+      "cycle": 10,
+      "detail": "SIGKILL pid=40751 new_pid=40766 restart_replay_ms=138 samples 82->83",
+      "ok": true
+    },
+    {
+      "action": "replay",
+      "at_ms": 1798523480253,
+      "cycle": 11,
+      "detail": "samples=5 deliveries=10 statuses={\"duplicate\": 10} samples_accepted 84->84 usage_unchanged=true",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523487058,
+      "cycle": 12,
+      "detail": "slept 6452 ms (6452 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "replay",
+      "at_ms": 1798523487423,
+      "cycle": 13,
+      "detail": "samples=5 deliveries=10 statuses={\"duplicate\": 10} samples_accepted 113->113 usage_unchanged=true",
+      "ok": true
+    },
+    {
+      "action": "wake",
+      "at_ms": 1798523488573,
+      "cycle": 14,
+      "detail": "phase=running cmd_ms=401 observed_poll_ms=346 result={\"machine\":\"mch_9eb5857f020203808e05\",\"on\":\"worker-0\",\"phase\":\"running\"}",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523494350,
+      "cycle": 15,
+      "detail": "slept 5423 ms (5424 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "load",
+      "at_ms": 1798523496796,
+      "cycle": 16,
+      "detail": "kind=cpu cmd_ms=2076 rc=exit status: 0 stdout=\"\" stderr=\"Terminated\"",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523504524,
+      "cycle": 17,
+      "detail": "slept 7372 ms (7373 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "kill_agent",
+      "at_ms": 1798523505244,
+      "cycle": 18,
+      "detail": "SIGKILL pid=40306 gone=true new_pid=41211 restart_ms=337 samples 179->180 epoch_recovery=true",
+      "ok": true
+    },
+    {
+      "action": "restart_collector",
+      "at_ms": 1798523505656,
+      "cycle": 19,
+      "detail": "SIGKILL pid=40766 new_pid=41232 restart_replay_ms=26 samples 181->182",
+      "ok": true
+    },
+    {
+      "action": "restart_collector",
+      "at_ms": 1798523506257,
+      "cycle": 20,
+      "detail": "SIGKILL pid=41232 new_pid=41246 restart_replay_ms=239 samples 183->184",
+      "ok": true
+    },
+    {
+      "action": "hibernate",
+      "at_ms": 1798523507637,
+      "cycle": 21,
+      "detail": "phase=hibernated cmd_ms=532 observed_poll_ms=432 result={\"machine\":\"mch_9eb5857f020203808e05\",\"phase\":\"hibernated\"}",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523515942,
+      "cycle": 22,
+      "detail": "slept 7949 ms (7949 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "kill_agent",
+      "at_ms": 1798523516667,
+      "cycle": 23,
+      "detail": "SIGKILL pid=41211 gone=true new_pid=41418 restart_ms=340 samples 223->224 epoch_recovery=true",
+      "ok": true
+    },
+    {
+      "action": "restart_collector",
+      "at_ms": 1798523517381,
+      "cycle": 24,
+      "detail": "SIGKILL pid=41246 new_pid=41437 restart_replay_ms=328 samples 225->227",
+      "ok": true
+    },
+    {
+      "action": "replay",
+      "at_ms": 1798523517746,
+      "cycle": 25,
+      "detail": "samples=5 deliveries=10 statuses={\"duplicate\": 10} samples_accepted 228->228 usage_unchanged=true",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523522776,
+      "cycle": 26,
+      "detail": "slept 4674 ms (4675 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "replay",
+      "at_ms": 1798523523137,
+      "cycle": 27,
+      "detail": "samples=5 deliveries=10 statuses={\"duplicate\": 10} samples_accepted 250->250 usage_unchanged=true",
+      "ok": true
+    },
+    {
+      "action": "restart_collector",
+      "at_ms": 1798523523640,
+      "cycle": 28,
+      "detail": "SIGKILL pid=41437 new_pid=41529 restart_replay_ms=142 samples 251->252",
+      "ok": true
+    },
+    {
+      "action": "wake",
+      "at_ms": 1798523524887,
+      "cycle": 29,
+      "detail": "phase=running cmd_ms=422 observed_poll_ms=401 result={\"machine\":\"mch_9eb5857f020203808e05\",\"on\":\"worker-0\",\"phase\":\"running\"}",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523529784,
+      "cycle": 30,
+      "detail": "slept 4541 ms (4542 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "load",
+      "at_ms": 1798523530251,
+      "cycle": 31,
+      "detail": "kind=net cmd_ms=97 rc=exit status: 0 stdout=\"\" stderr=\"\"",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523537343,
+      "cycle": 32,
+      "detail": "slept 6737 ms (6737 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "load",
+      "at_ms": 1798523539748,
+      "cycle": 33,
+      "detail": "kind=cpu cmd_ms=2033 rc=exit status: 0 stdout=\"\" stderr=\"Terminated\"",
+      "ok": true
+    },
+    {
+      "action": "replay",
+      "at_ms": 1798523540115,
+      "cycle": 34,
+      "detail": "samples=5 deliveries=10 statuses={\"duplicate\": 10} samples_accepted 313->313 usage_unchanged=true",
+      "ok": true
+    },
+    {
+      "action": "load",
+      "at_ms": 1798523543483,
+      "cycle": 35,
+      "detail": "kind=mem cmd_ms=2997 rc=exit status: 0 stdout=\"\" stderr=\"\"",
+      "ok": true
+    },
+    {
+      "action": "restart_collector",
+      "at_ms": 1798523544092,
+      "cycle": 36,
+      "detail": "SIGKILL pid=41529 new_pid=41923 restart_replay_ms=247 samples 327->328",
+      "ok": true
+    },
+    {
+      "action": "load",
+      "at_ms": 1798523544497,
+      "cycle": 37,
+      "detail": "kind=net cmd_ms=33 rc=exit status: 0 stdout=\"\" stderr=\"\"",
+      "ok": true
+    },
+    {
+      "action": "kill_agent",
+      "at_ms": 1798523545210,
+      "cycle": 38,
+      "detail": "SIGKILL pid=41418 gone=true new_pid=41947 restart_ms=349 samples 331->332 epoch_recovery=true",
+      "ok": true
+    },
+    {
+      "action": "hibernate",
+      "at_ms": 1798523546582,
+      "cycle": 39,
+      "detail": "phase=hibernated cmd_ms=594 observed_poll_ms=370 result={\"machine\":\"mch_9eb5857f020203808e05\",\"phase\":\"hibernated\"}",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523553469,
+      "cycle": 40,
+      "detail": "slept 6531 ms (6531 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "replay",
+      "at_ms": 1798523553831,
+      "cycle": 41,
+      "detail": "samples=5 deliveries=10 statuses={\"duplicate\": 10} samples_accepted 366->366 usage_unchanged=true",
+      "ok": true
+    },
+    {
+      "action": "replay",
+      "at_ms": 1798523554199,
+      "cycle": 42,
+      "detail": "samples=5 deliveries=10 statuses={\"duplicate\": 10} samples_accepted 367->367 usage_unchanged=true",
+      "ok": true
+    },
+    {
+      "action": "wake",
+      "at_ms": 1798523555411,
+      "cycle": 43,
+      "detail": "phase=running cmd_ms=450 observed_poll_ms=374 result={\"machine\":\"mch_9eb5857f020203808e05\",\"on\":\"worker-0\",\"phase\":\"running\"}",
+      "ok": true
+    },
+    {
+      "action": "fork",
+      "at_ms": 1798523557572,
+      "cycle": 43,
+      "detail": "child=mch_da9887c74dae380f2c31 point=pnt_41970cad2661e067b08d disk=dsk_17fb014e5beaafb3d9e0 first_ok=true accrues_ok=true parent_ok=true",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523563352,
+      "cycle": 44,
+      "detail": "slept 5423 ms (5423 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523569441,
+      "cycle": 45,
+      "detail": "slept 5732 ms (5732 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523576364,
+      "cycle": 46,
+      "detail": "slept 6566 ms (6567 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "kill_agent",
+      "at_ms": 1798523577089,
+      "cycle": 47,
+      "detail": "SIGKILL pid=41947 gone=true new_pid=42611 restart_ms=336 samples 454->455 epoch_recovery=true",
+      "ok": true
+    },
+    {
+      "action": "fork",
+      "at_ms": 1798523579790,
+      "cycle": 48,
+      "detail": "child=mch_27bba86667ff8b933635 point=pnt_111089fab249b50a5315 disk=dsk_029f46d731058bbda190 first_ok=true accrues_ok=true parent_ok=true",
+      "ok": true
+    },
+    {
+      "action": "restart_collector",
+      "at_ms": 1798523580407,
+      "cycle": 49,
+      "detail": "SIGKILL pid=41923 new_pid=42755 restart_replay_ms=252 samples 465->466",
+      "ok": true
+    },
+    {
+      "action": "wait",
+      "at_ms": 1798523587974,
+      "cycle": 50,
+      "detail": "slept 7209 ms (7209 ms elapsed)",
+      "ok": true
+    },
+    {
+      "action": "cleanup_fork",
+      "at_ms": 1798523588663,
+      "cycle": 50,
+      "detail": "removed mch_27bba86667ff8b933635",
+      "ok": true
+    }
+  ],
+  "transition_latency_ms": [
+    [
+      "hibernate",
+      397
+    ],
+    [
+      "wake",
+      418
+    ],
+    [
+      "hibernate",
+      274
+    ],
+    [
+      "wake",
+      346
+    ],
+    [
+      "hibernate",
+      432
+    ],
+    [
+      "wake",
+      401
+    ],
+    [
+      "hibernate",
+      370
+    ],
+    [
+      "wake",
+      374
+    ]
+  ],
+  "verdict": "PASS"
+}

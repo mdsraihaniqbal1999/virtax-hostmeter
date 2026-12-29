@@ -212,54 +212,55 @@ impl Ledger {
             .filter(|reading| reading.kind == SourceKind::Mem)
             .fold(0u64, |acc, reading| acc.saturating_add(reading.value));
         let previous_state = machine.last_state;
-        if !sample.state_lost {
-            if let Some((prev_mono, prev_bytes)) = machine.prev_memory {
-                if previous_state == Some(RunState::Running) && sample.state == RunState::Running {
-                    let integrated = integrate_memory(
-                        (prev_mono, prev_bytes),
-                        (sample.mono_ns, mem_total),
-                        config.max_gap_ns,
-                    );
-                    deltas.memory_byte_ns = integrated.byte_ns.0;
-                    deltas.unobserved_ns = u128::from(integrated.unobserved_ns);
-                    if integrated.unobserved_ns > 0 {
-                        low_baselines.push(LossNote::memory_gap(
-                            sample.machine_id.clone(),
-                            sample.ts_ms,
-                            integrated.unobserved_ns,
-                            "memory gap exceeded max_gap; remainder left unobserved",
-                        ));
-                    }
-                } else if previous_state != Some(sample.state)
-                    && (previous_state == Some(RunState::Running)
-                        || sample.state == RunState::Running)
-                {
-                    // A hibernated machine has no resident VMM memory. Do not
-                    // let the trapezoid run through hibernate/wake or through
-                    // an unknown/unobserved state change: leave the transition
-                    // interval unobserved and record a bounded loss row.
-                    let bound_ms = unobserved_window_ms.min(config.sample_interval_ms);
-                    let reason = if previous_state == Some(RunState::Hibernated)
-                        || sample.state == RunState::Hibernated
-                    {
-                        LossReason::HibernateGap
-                    } else {
-                        LossReason::MemoryGap
-                    };
-                    let from = previous_state.map_or("none", RunState::as_str);
-                    low_baselines.push(LossNote::new(
+        if let Some((prev_mono, prev_bytes)) = machine.prev_memory {
+            if previous_state == Some(RunState::Running) && sample.state == RunState::Running {
+                // The memory gauge is valid on both observed endpoints even
+                // when the agent lost its baseline state: integrate the
+                // trapezoid (clamped at max_gap) rather than dropping a short
+                // crash gap. Counters still rebaseline on state_lost.
+                let integrated = integrate_memory(
+                    (prev_mono, prev_bytes),
+                    (sample.mono_ns, mem_total),
+                    config.max_gap_ns,
+                );
+                deltas.memory_byte_ns = integrated.byte_ns.0;
+                deltas.unobserved_ns = u128::from(integrated.unobserved_ns);
+                if integrated.unobserved_ns > 0 {
+                    low_baselines.push(LossNote::memory_gap(
                         sample.machine_id.clone(),
-                        reason,
                         sample.ts_ms,
-                        bound_ms,
-                        format!(
-                            "memory not integrated across {} -> {} state transition; \
-                             up to {bound_ms} ms of memory integral left unobserved",
-                            from,
-                            sample.state.as_str()
-                        ),
+                        integrated.unobserved_ns,
+                        "memory gap exceeded max_gap; remainder left unobserved",
                     ));
                 }
+            } else if previous_state != Some(sample.state)
+                && (previous_state == Some(RunState::Running) || sample.state == RunState::Running)
+            {
+                // A hibernated machine has no resident VMM memory. Do not
+                // let the trapezoid run through hibernate/wake or through
+                // an unknown/unobserved state change: leave the transition
+                // interval unobserved and record a bounded loss row.
+                let bound_ms = unobserved_window_ms.min(config.sample_interval_ms);
+                let reason = if previous_state == Some(RunState::Hibernated)
+                    || sample.state == RunState::Hibernated
+                {
+                    LossReason::HibernateGap
+                } else {
+                    LossReason::MemoryGap
+                };
+                let from = previous_state.map_or("none", RunState::as_str);
+                low_baselines.push(LossNote::new(
+                    sample.machine_id.clone(),
+                    reason,
+                    sample.ts_ms,
+                    bound_ms,
+                    format!(
+                        "memory not integrated across {} -> {} state transition; \
+                         up to {bound_ms} ms of memory integral left unobserved",
+                        from,
+                        sample.state.as_str()
+                    ),
+                ));
             }
         }
         machine.prev_memory = Some((sample.mono_ns, mem_total));
@@ -458,6 +459,53 @@ mod tests {
         };
         assert_eq!(deltas.cpu_ns, 40);
         assert_eq!(ledger.totals(&m).cpu_ns, 140);
+    }
+
+    #[test]
+    fn memory_gauge_integrates_across_state_lost_while_counters_rebaseline() {
+        let mut ledger = Ledger::default();
+        let m = MachineId::from("m1");
+        let first = sample(
+            0,
+            1000,
+            1_000_000_000,
+            vec![
+                SourceReading::cpu("vmm", "p1", 10),
+                SourceReading::memory("vmm", "p1", 100),
+            ],
+        );
+        assert!(matches!(
+            ledger.apply(&first),
+            ApplyOutcome::Accepted { .. }
+        ));
+
+        let mut lost = first.clone();
+        lost.epoch = Epoch(2);
+        lost.seq = Seq(0);
+        lost.ts_ms = 6000;
+        lost.mono_ns = 6_000_000_000;
+        lost.state_lost = true;
+        lost.readings = vec![
+            SourceReading::cpu("vmm", "p1", 50),
+            SourceReading::memory("vmm", "p1", 200),
+        ];
+        let ApplyOutcome::Accepted {
+            deltas,
+            low_baselines,
+            ..
+        } = ledger.apply(&lost)
+        else {
+            panic!("expected accepted lost-state sample");
+        };
+        assert_eq!(deltas.cpu_ns, 0, "counter must rebaseline, not guess");
+        assert_eq!(
+            deltas.memory_byte_ns,
+            150 * 5_000_000_000,
+            "gauge endpoints remain valid across a short crash gap"
+        );
+        assert_eq!(low_baselines.len(), 2);
+        assert_eq!(ledger.totals(&m).cpu_ns, 10);
+        assert_eq!(ledger.totals(&m).memory_byte_ns, 150 * 5_000_000_000);
     }
 
     #[test]

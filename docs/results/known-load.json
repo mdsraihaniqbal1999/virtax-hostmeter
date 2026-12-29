@@ -1,0 +1,98 @@
+{
+  "kind": "c7-known-load",
+  "started_at": "2026-12-29 05:59:29 UTC",
+  "machine": "mch_9eb5857f020203808e05",
+  "collector": "http://127.0.0.1:19092",
+  "agent_interval_ms": 250,
+  "collector_sample_interval_ms": 250,
+  "collector_max_gap_ms": 750,
+  "reference_interval_ms": 200,
+  "tests": {
+    "cpu": {
+      "expected": "guest CPU busy loop for 60 s wall",
+      "expected_ns": 60000000000,
+      "guest_busy_ns": 53310000000,
+      "guest_busy_pct_of_wall": 88.85,
+      "meter_cpu_ns": 53680000000,
+      "reference_cpu_ns": 53680000000,
+      "abs_diff_meter_vs_ref_ns": 0,
+      "meter_vs_ref_error_pct": 0.0,
+      "reference_vs_guest_error_pct": 0.6940536484712062,
+      "meter_vs_guest_error_pct": 0.6940536484712062,
+      "meter_vs_expected_error_pct": 10.533333333333333,
+      "load_wall_ms": 60054,
+      "guest_exit": 0,
+      "pass": true
+    },
+    "network": {
+      "expected": "64 MiB payload M1->M2",
+      "payload_bytes": 67108864,
+      "meter_net_tx_bytes": 67205100,
+      "reference_net_tx_bytes": 67205100,
+      "abs_diff_meter_vs_ref_bytes": 0,
+      "meter_vs_ref_error_pct": 0.0,
+      "framing_overhead_bytes": 96236,
+      "framing_overhead_pct": 0.1434028148651123,
+      "meter_net_rx_bytes": 31952,
+      "reference_net_rx_bytes": 31952,
+      "load_wall_ms": 400,
+      "guest_exit": 0,
+      "pass": true
+    },
+    "memory": {
+      "expected": "hold 256 MiB guest tmpfs for 60 s",
+      "guest_mib": 256,
+      "meter_memory_byte_seconds": 19491375790,
+      "reference_memory_byte_seconds": 19511404642,
+      "abs_diff_byte_seconds": 20028852,
+      "allowed_2pct_byte_seconds": 390228092,
+      "error_pct_of_ref": 0.1026520251488514,
+      "load_wall_ms": 63622,
+      "guest_exit": 0,
+      "pass": true
+    },
+    "agent_kill_restart": {
+      "rounds": 10,
+      "restart_ms": [
+        532,
+        528,
+        526,
+        533,
+        528,
+        528,
+        533,
+        526,
+        527,
+        527
+      ],
+      "max_restart_ms": 533,
+      "samples_before": 427,
+      "samples_after": 447,
+      "meter_delta": {
+        "cpu_ns": 50000000,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "memory_byte_seconds": 456084421
+      },
+      "reference_delta": {
+        "cpu_ns": 60000000,
+        "net_rx_bytes": 0,
+        "net_tx_bytes": 0,
+        "memory_byte_seconds": 481352350
+      },
+      "losses_by_reason": {
+        "lost_agent_state": {
+          "count": 44,
+          "max_lost_ms": 541
+        }
+      },
+      "monotonic": true,
+      "max_loss_ms": 541,
+      "duplicate_keys": 0,
+      "sqlite_integrity": "ok",
+      "pass": true
+    }
+  },
+  "verdict": "PASS",
+  "finished_at": "2026-12-29 06:01:46 UTC"
+}

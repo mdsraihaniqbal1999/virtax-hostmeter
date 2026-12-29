@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-29T05:53:36Z",
+  "machine": "mch_9eb5857f020203808e05",
+  "verdict": "PASS",
+  "tamper_script_ok": true,
+  "guest_load_exit": 0,
+  "load_nonzero": true,
+  "meter_deltas": {
+    "cpu_ns": 22330000000,
+    "net_rx_bytes": 31576,
+    "net_tx_bytes": 4033820,
+    "memory_byte_seconds": 614718314
+  },
+  "reference_deltas": {
+    "cpu_ns": 22330000000,
+    "net_rx_bytes": 31576,
+    "net_tx_bytes": 4033820,
+    "memory_byte_seconds": 618872811
+  },
+  "comparisons": {
+    "cpu_ns": {
+      "meter": 22330000000,
+      "ref": 22330000000,
+      "abs_diff": 0,
+      "allowed": 223300000,
+      "pass": true
+    },
+    "net_rx_bytes": {
+      "meter": 31576,
+      "ref": 31576,
+      "abs_diff": 0,
+      "allowed": 315,
+      "pass": true
+    },
+    "net_tx_bytes": {
+      "meter": 4033820,
+      "ref": 4033820,
+      "abs_diff": 0,
+      "allowed": 40338,
+      "pass": true
+    },
+    "memory_byte_seconds": {
+      "meter": 614718314,
+      "ref": 618872811,
+      "abs_diff": 4154497,
+      "allowed": 12377456,
+      "pass": true
+    }
+  },
+  "log": "/home/ubuntu/virtax-meter/docs/results/tamper-42.log"
+}

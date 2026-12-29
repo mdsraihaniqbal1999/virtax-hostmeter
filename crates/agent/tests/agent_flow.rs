@@ -632,12 +632,28 @@ fn crash_after_state_save_replays_spool_and_dedupes_without_double_count() {
             low_baselines,
             ..
         } => {
-            assert_eq!(deltas, Deltas::default());
+            assert_eq!(deltas.cpu_ns, 0);
+            assert_eq!(deltas.net_rx_bytes, 0);
+            assert_eq!(deltas.net_tx_bytes, 0);
+            assert!(
+                deltas.memory_byte_ns > 0,
+                "the memory gauge integrates across the short crash gap"
+            );
             assert!(!low_baselines.is_empty());
         }
         other => panic!("unexpected post-crash outcome: {other:?}"),
     }
-    assert_eq!(transport.totals(&machine_id), totals_after_replay);
+    let totals_after_lost = transport.totals(&machine_id);
+    assert_eq!(totals_after_lost.cpu_ns, totals_after_replay.cpu_ns);
+    assert_eq!(
+        totals_after_lost.net_rx_bytes,
+        totals_after_replay.net_rx_bytes
+    );
+    assert_eq!(
+        totals_after_lost.net_tx_bytes,
+        totals_after_replay.net_tx_bytes
+    );
+    assert!(totals_after_lost.memory_byte_ns > totals_after_replay.memory_byte_ns);
     runner2.shutdown().unwrap();
 }
 
@@ -703,7 +719,10 @@ fn corrupt_or_missing_state_rebaselines_without_counting_gap() {
             low_baselines,
             anomalies,
         } => {
-            assert_eq!(deltas, Deltas::default());
+            assert_eq!(deltas.cpu_ns, 0);
+            assert_eq!(deltas.net_rx_bytes, 0);
+            assert_eq!(deltas.net_tx_bytes, 0);
+            assert!(deltas.memory_byte_ns > 0);
             assert_eq!(low_baselines.len(), sample.readings.len());
             assert!(anomalies.is_empty());
         }
@@ -721,7 +740,17 @@ fn corrupt_or_missing_state_rebaselines_without_counting_gap() {
         assert_eq!(baseline.value, reading.value);
         assert_eq!(baseline.gen, reading.gen);
     }
-    assert_eq!(transport.totals(&machine_id), totals_before);
+    let totals_after_recovery = transport.totals(&machine_id);
+    assert_eq!(totals_after_recovery.cpu_ns, totals_before.cpu_ns);
+    assert_eq!(
+        totals_after_recovery.net_rx_bytes,
+        totals_before.net_rx_bytes
+    );
+    assert_eq!(
+        totals_after_recovery.net_tx_bytes,
+        totals_before.net_tx_bytes
+    );
+    assert!(totals_after_recovery.memory_byte_ns > totals_before.memory_byte_ns);
 
     // The next healthy tick counts only new growth from that baseline.
     let cpu1 = read_cpu_ticks(&proc_root);
@@ -750,7 +779,11 @@ fn corrupt_or_missing_state_rebaselines_without_counting_gap() {
     let out3 = runner3.tick(&metadata).unwrap();
     assert!(out3.samples[0].state_lost);
     wait_drained(&runner3);
-    assert_eq!(transport.totals(&machine_id), totals_after);
+    let totals_after_missing = transport.totals(&machine_id);
+    assert_eq!(totals_after_missing.cpu_ns, totals_after.cpu_ns);
+    assert_eq!(totals_after_missing.net_rx_bytes, totals_after.net_rx_bytes);
+    assert_eq!(totals_after_missing.net_tx_bytes, totals_after.net_tx_bytes);
+    assert!(totals_after_missing.memory_byte_ns > totals_after.memory_byte_ns);
     runner3.shutdown().unwrap();
 }
 

@@ -8,6 +8,8 @@ use clap::{Parser, Subcommand};
 use meter_agent::{parse_duration_ms, run_agent, validate_config, AgentConfig};
 use meter_collector::{run_collector, CollectorConfig, UsageResponse};
 
+mod torture;
+
 #[derive(Debug, Parser)]
 #[command(
     name = "virtax-meter",
@@ -82,6 +84,12 @@ enum Command {
         /// Optional bearer token file; required for non-loopback binds.
         #[arg(long)]
         token_file: Option<PathBuf>,
+        /// Nominal sample interval in milliseconds, used to bound loss/state rows.
+        #[arg(long, default_value_t = 5000)]
+        sample_interval_ms: u64,
+        /// Maximum memory-integral gap in milliseconds.
+        #[arg(long, default_value_t = 15000)]
+        max_gap_ms: u64,
         /// Test-only: disable dedupe/stale checks to prove the negative control.
         #[arg(long)]
         unsafe_disable_dedupe: bool,
@@ -107,7 +115,7 @@ enum Command {
         to: Option<i64>,
     },
     /// Run the randomized torture test.
-    Torture,
+    Torture(torture::TortureArgs),
 }
 
 fn main() -> Result<()> {
@@ -153,6 +161,8 @@ fn main() -> Result<()> {
             db,
             listen,
             token_file,
+            sample_interval_ms,
+            max_gap_ms,
             unsafe_disable_dedupe,
         } => {
             let config = CollectorConfig {
@@ -160,7 +170,8 @@ fn main() -> Result<()> {
                 listen,
                 token_file,
                 unsafe_disable_dedupe,
-                ..CollectorConfig::default()
+                sample_interval_ms,
+                max_gap_ns: max_gap_ms.saturating_mul(1_000_000),
             };
             run_collector(config)
         }
@@ -180,7 +191,7 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
-        Command::Torture => bail!("torture is not implemented yet (C7)"),
+        Command::Torture(args) => torture::run(args),
     }
 }
 

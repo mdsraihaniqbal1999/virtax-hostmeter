@@ -359,11 +359,11 @@ Every seam is tested twice: with fixtures (fast, CI) and with real virtax (slow,
 - [ ] **Done when live totals rise for two machines.**
 
 ### 30 Dec — C5 state tracker + C7 proof
-- [ ] Running + hibernated time counted separately; hibernate/wake, fork, agent restart tests.
-- [ ] Torture test with seeded random actions + reference meter; 50-cycle pass.
-- [ ] Dedupe-off run fails (negative control).
-- [ ] Root-in-guest tamper test passes.
-- [ ] Known loads vs meter; record error table.
+- [x] Running + hibernated time counted separately; hibernate/wake, fork, agent restart tests.
+- [x] Torture test with seeded random actions + reference meter; 50-cycle pass (seed 42).
+- [x] Dedupe-off run fails (negative control).
+- [x] Root-in-guest tamper test passes.
+- [x] Known loads vs meter; record error table.
 
 ### 31 Dec — C8 wrap-up
 - [ ] Morning: fixes only, no new features.
@@ -395,8 +395,8 @@ Every seam is tested twice: with fixtures (fast, CI) and with real virtax (slow,
 
 - [ ] Public repository with Rust workspace, tests green (`cargo test --workspace`).
 - [ ] README: what it does, how to run it verbatim from clean checkout, what is new, measured error table, known limits and what does not work.
-- [ ] Results table + raw torture logs (`docs/results/`) committed.
-- [ ] Torture test passes with seed; dedupe-off run fails as designed; root tamper test passes.
+- [x] Results table + raw torture logs (`docs/results/`) committed.
+- [x] Torture test passes with seed; dedupe-off run fails as designed; root tamper test passes.
 - [ ] Day-one findings documented (`docs/day1-findings.md`) with mapping method and memory-semantics finding.
 - [ ] Video ≤ 3 minutes following README §10 timings.
 - [ ] Submitted via virtax.dev/hackathon/submit.

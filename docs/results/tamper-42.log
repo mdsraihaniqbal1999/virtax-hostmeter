@@ -1,0 +1,31 @@
+=== C7 root-in-guest tamper test ===
+date: 2026-12-29 05:53:09 UTC
+machine: mch_9eb5857f020203808e05; load: 25 s CPU burn + 20 x 200 KB paced 1 s M1->10.64.0.3:9000
+load command (guest): timeout 25 yes > /dev/null & i=0; while [ $i -lt 20 ]; do dd if=/dev/zero bs=1000 count=200 2>/dev/null | nc -w 1 10.64.0.3 9000; i=$((i+1)); sleep 1; done; wait
+tamper command: vx machine exec --input <machine> -- sh < scripts/tamper.sh
+
+host usage before tamper/load: {"cpu_ns": 5600000000, "hibernated_ms": 51573, "machine_id": "mch_9eb5857f020203808e05", "max_lost_ms": 753, "memory_byte_seconds": 1373725383, "net_rx_bytes": 3094, "net_tx_bytes": 403556, "running_ms": 78804, "samples_accepted": 500, "unobserved_ms": 0, "updated_at_ms": 1798523589004}
+reference before tamper/load: {"active_taps": ["virtax-xb7fbf67"], "active_vmm_pids": [41649], "cpu_ns": 5120000000, "machine_id": "mch_9eb5857f020203808e05", "memory_byte_ms": 1351726910611, "memory_byte_seconds": 1351726910, "net_rx_bytes": 3094, "net_tx_bytes": 403556, "note": "independent reference meter: own parsers, 200 ms samples, no dedupe/spool", "ticks": 619, "updated_at_ms": 1798523588841}
+
+=== guest-root tamper output ===
+tamper: starting as root (uid=0)
+tamper: decoy pid=435 named /tmp/virtax-vmm
+tamper: /proc/stat write blocked
+tamper: sysfs write blocked
+sh: can't create /sys/class/net/eth0/statistics/tx_bytes: Permission denied
+tamper: guest /proc/stat view after attempt:
+cpu  10890 0 737 288913 2 0 22 1620 0 0
+tamper: done
+(guest command exit=0)
+
+load command exit=0; output=''
+host usage after tamper: {"cpu_ns": 27930000000, "hibernated_ms": 51573, "machine_id": "mch_9eb5857f020203808e05", "max_lost_ms": 753, "memory_byte_seconds": 1988443697, "net_rx_bytes": 34670, "net_tx_bytes": 4437376, "running_ms": 106037, "samples_accepted": 571, "unobserved_ms": 0, "updated_at_ms": 1798523616237}
+reference after tamper: {"active_taps": ["virtax-xb7fbf67"], "active_vmm_pids": [41649], "cpu_ns": 27450000000, "machine_id": "mch_9eb5857f020203808e05", "memory_byte_ms": 1970599721164, "memory_byte_seconds": 1970599721, "net_rx_bytes": 34670, "net_tx_bytes": 4437376, "note": "independent reference meter: own parsers, 200 ms samples, no dedupe/spool", "ticks": 705, "updated_at_ms": 1798523616237}
+
+=== host meter vs reference deltas (same load window) ===
+cpu_ns: meter=22330000000 ref=22330000000 abs_diff=0 allowed=223300000 pass=True
+net_rx_bytes: meter=31576 ref=31576 abs_diff=0 allowed=315 pass=True
+net_tx_bytes: meter=4033820 ref=4033820 abs_diff=0 allowed=40338 pass=True
+memory_byte_seconds: meter=614718314 ref=618872811 abs_diff=4154497 allowed=12377456 pass=True
+tamper_script_ok=True load_nonzero=True
+TAMPER TEST: PASS

@@ -1,0 +1,51 @@
+{
+  "after": {
+    "cpu_ns": 249110000000,
+    "hibernated_ms": 0,
+    "machine_id": "mch_9eb5857f020203808e05",
+    "max_lost_ms": 250,
+    "memory_byte_seconds": 1224616963,
+    "net_rx_bytes": 379362,
+    "net_tx_bytes": 51409788,
+    "running_ms": 5204,
+    "samples_accepted": 22,
+    "unobserved_ms": 0,
+    "updated_at_ms": 1798523622547
+  },
+  "before": {
+    "cpu_ns": 2010000000,
+    "hibernated_ms": 0,
+    "machine_id": "mch_9eb5857f020203808e05",
+    "max_lost_ms": 250,
+    "memory_byte_seconds": 120834601,
+    "net_rx_bytes": 5782,
+    "net_tx_bytes": 1006508,
+    "running_ms": 5204,
+    "samples_accepted": 22,
+    "unobserved_ms": 0,
+    "updated_at_ms": 1798523622547
+  },
+  "collector": "http://127.0.0.1:19091",
+  "cycles": 10,
+  "db": "/home/ubuntu/vm-run/live-c7/neg/meter.db",
+  "deliveries": 200,
+  "differences": {
+    "cpu_ns": 247100000000,
+    "hibernated_ms": 0,
+    "memory_byte_seconds": 1103782362,
+    "net_rx_bytes": 373580,
+    "net_tx_bytes": 50403280,
+    "running_ms": 0
+  },
+  "expected": "FAIL (dedupe disabled + forced replay must double count)",
+  "failure_mode": "double_count_detected_as_designed",
+  "kind": "negative-control",
+  "machine": "mch_9eb5857f020203808e05",
+  "note": "Collector was started with --unsafe-disable-dedupe and a fresh DB; the driver replayed stored raw samples in ascending order so the first sample rebaselines downward and subsequent samples re-add counter deltas.",
+  "seed": 42,
+  "statuses": {
+    "accepted": 200
+  },
+  "stored_samples_replayed": 20,
+  "verdict": "FAIL"
+}

@@ -1090,11 +1090,11 @@ Expected: positive run exits pass; negative control writes a report whose `verdi
 
 **GATE G7:**
 
-- [ ] 50-cycle seeded torture passes; seed and report committed under `docs/results/`.
-- [ ] Dedupe-off negative control fails with a double count; report committed.
-- [ ] Root-in-guest tamper test passes (host totals match reference); log committed.
-- [ ] All known-load table rows measured and filled in `docs/results.md` + README §7.
-- [ ] `cargo test --workspace` green; commit made (`C7: torture, reference meter, tamper proof`).
+- [x] 50-cycle seeded torture passes; seed and report committed under `docs/results/`. Seed 42: PASS, 129.4 s, 14/14 checks (`docs/results/run-42.{json,md}`).
+- [x] Dedupe-off negative control fails with a double count; report committed (`docs/results/negctl-42.{json,md}`: FAIL as designed, +247.1 s CPU, +50,403,280 B TX, +1,103,782,362 B·s memory).
+- [x] Root-in-guest tamper test passes (host totals match reference); log committed (`docs/results/tamper-42.{log,json}`: CPU/net diff 0, memory 0.67%).
+- [x] All known-load table rows measured and filled in `docs/results.md` + README §7 (`docs/results/known-load.{json,md,log}` + C5/C7 reports).
+- [x] `cargo test --workspace` green; commit made (`C7: torture, reference meter, tamper proof`).
 
 ---
 

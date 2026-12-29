@@ -10,13 +10,19 @@ description = "Single binary CLI for the virtax-meter agent, collector and usage
 name = "virtax-meter"
 path = "src/main.rs"
 
+[[bin]]
+name = "virtax-meter-ref"
+path = "src/bin/refmeter.rs"
+
 [dependencies]
 anyhow = { workspace = true }
 clap = { workspace = true }
 meter-agent = { path = "../agent" }
 meter-collector = { path = "../collector" }
+serde = { workspace = true }
 serde_json = { workspace = true }
 ureq = "2"
+rusqlite = { version = "0.32", features = ["bundled"] }
 
 [dev-dependencies]
 assert_cmd = "2"
