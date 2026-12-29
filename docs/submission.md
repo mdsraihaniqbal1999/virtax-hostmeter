@@ -20,10 +20,10 @@
 
 ## Status
 
-- [x] Public repository, README, results, screenshots, architecture diagram and video ready.
+- [x] Public repository, README, results, screenshots, architecture diagram and 2:45 animated video ready; video and preview images committed in [`docs/video/`](./video/README.md) and mirrored on release `demo-v1`.
 - [ ] Hand-in submitted and confirmation recorded.
 
-**Last checked:** 29 Dec 2026 UTC — registration attempt returned HTTP 409 (GitHub user already on an existing team); no hand-in submitted yet.
+**Last checked:** 29 Dec 2026 UTC — submission POST with team name `virtax-meter` returned HTTP 404: `"No team is registered under this name. Use the name you registered with."` Earlier registration returned HTTP 409 (`GitHub user already on a team`), so an existing registered team name exists but has not yet been supplied. No successful hand-in yet.
 
 After the form succeeds, save the confirmation (redacted) as
 `screenshots/17-g8-submission-confirmation.png` and record
