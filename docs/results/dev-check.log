@@ -1,0 +1,251 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (target/debug/build/meter-agent/c7392198010b1ded/out/meter_agent-c7392198010b1ded)
+
+running 39 tests
+test config::tests::duration_parser_handles_units ... ok
+test discovery::tests::missing_smaps_rollup_falls_back_to_status_and_process_disappears ... ok
+test discovery::tests::pid_reuse_with_new_starttime_changes_generation ... ok
+test discovery::tests::real_fixture_maps_every_source_and_handles_spares ... ok
+test discovery::tests::process_with_two_machines_is_ambiguous_and_reported ... ok
+test identity::tests::process_readings_have_expected_keys_and_gen ... ok
+test identity::tests::tap_readings_swap_host_directions_and_encode_gen ... ok
+test discovery::tests::two_taps_on_one_machine_and_unmapped_reported ... ok
+test metadata::tests::fixture_machine_state_lookup ... ok
+test metadata::tests::phase_mapping_is_conservative ... ok
+test net_source::tests::direction_conversion_flips_host_counters ... ok
+test net_source::tests::read_tap_from_fixture ... ok
+test proc_source::tests::parse_cmdline_splits_nul_and_filters_worker ... ok
+test proc_source::tests::parse_fdinfo_iff_extracts_interface_name ... ok
+test proc_source::tests::parse_smaps_rollup_falls_back_to_rss ... ok
+test proc_source::tests::parse_smaps_rollup_reads_pss_and_rss ... ok
+test proc_source::tests::parse_smaps_rollup_requires_rss ... ok
+test proc_source::tests::parse_stat_handles_parens_in_comm ... ok
+test proc_source::tests::parse_stat_rejects_short_line ... ok
+test proc_source::tests::parse_status_vmrss_fallback ... ok
+test proc_source::tests::ticks_to_ns_uses_clk_tck ... ok
+test sender::tests::http_transport_reports_error_status ... ok
+test sender::tests::http_transport_posts_sample_with_bearer_token ... ok
+test sender::tests::sender_drains_in_order_after_failure ... ok
+test sender::tests::stalled_transport_does_not_block_spool_append ... ok
+test spool::tests::age_bound_drops_oldest ... ok
+test spool::tests::append_load_ack_roundtrip ... ok
+test spool::tests::drops_are_grouped_when_contiguous ... ok
+test spool::tests::reopen_prunes_entries_that_expired_while_agent_was_down ... ok
+test state_store::tests::atomic_save_leaves_no_temp_file ... ok
+test spool::tests::byte_bound_drops_oldest_and_records_span ... ok
+test state_store::tests::corrupt_state_is_backed_up_and_recovers ... ok
+test vx_cli::tests::parse_machine_list_rejects_malformed_json ... ok
+test vx_cli::tests::parse_real_journal_fixture_maps_taps ... ok
+test vx_cli::tests::parse_real_machine_list_fixture ... ok
+test vx_cli::tests::parse_tap_mappings_handles_create_gone_recreate ... ok
+test vx_cli::tests::parse_tap_mappings_reports_simple_hex_tokens ... ok
+test vx_cli::tests::parse_tap_mappings_strips_ansi_colors ... ok
+test state_store::tests::fresh_state_marks_all_lost_and_bumps_epoch_on_restart ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 9 tests
+test corrupt_or_missing_state_rebaselines_without_counting_gap ... ok
+test collector_outage_spools_then_recovers_in_order ... ok
+test crash_after_state_save_replays_spool_and_dedupes_without_double_count ... ok
+test crash_before_state_save_sends_nothing_and_next_start_reports_loss ... ok
+test process_and_tap_generation_change_counts_full_new_value ... ok
+test seq_is_monotonic_epoch_bumps_and_state_survives_restart ... ok
+test spool_overflow_drops_oldest_and_records_dropped_span ... ok
+     Running tests/agent_flow.rs (target/debug/build/meter-agent/d4167d68078a2e07/out/agent_flow-d4167d68078a2e07)
+test stalled_sender_does_not_block_sampling_ticks ... ok
+test stop_flag_flushes_state_and_drains_like_signal_shutdown ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+
+running 1 test
+test fixture_snapshot_feeds_core_ledger_once ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c2_snapshot.rs (target/debug/build/meter-agent/3b11e56806b84f27/out/c2_snapshot-3b11e56806b84f27)
+     Running unittests src/lib.rs (target/debug/build/meter-collector/083b6340b05c0b4c/out/meter_collector-083b6340b05c0b4c)
+
+running 2 tests
+test state::tests::event_ids_are_stable_and_distinct ... ok
+test state::tests::gap_bound_rounds_up ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test startup_validation_rules ... ok
+     Running tests/api_flow.rs (target/debug/build/meter-collector/c6721224f3e626d3/out/api_flow-c6721224f3e626d3)
+test http_api_contract_auth_ingest_query_range_and_errors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/concurrency.rs (target/debug/build/meter-collector/c8fca0f1044ac697/out/concurrency-c8fca0f1044ac697)
+
+running 1 test
+test eight_parallel_senders_apply_each_sample_once ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+
+running 7 tests
+     Running tests/ingest_flow.rs (target/debug/build/meter-collector/06d9a4f91c65f42f/out/ingest_flow-06d9a4f91c65f42f)
+test cumulative_memory_above_i64_byte_ns_does_not_overflow_query ... ok
+test dedupe_disabled_negative_control_double_counts_replay ... ok
+test ingest_options_defaults_bound_gaps ... ok
+test failed_ingest_rolls_back_every_table ... ok
+test repeated_ingest_of_a_sample_matches_idempotence ... ok
+test separate_machines_and_agents_do_not_share_baselines_or_dedupe ... ok
+test sqlite_ingest_matches_core_ledger_across_scripted_stream ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 1 test
+     Running tests/model_replay.rs (target/debug/build/meter-collector/e24ae218076619a4/out/model_replay-e24ae218076619a4)
+test randomized_delivery_stream_matches_core_ledger ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+
+running 1 test
+     Running tests/retry_storm.rs (target/debug/build/meter-collector/0045cc623cfa656f/out/retry_storm-0045cc623cfa656f)
+test five_times_replay_matches_once_and_dedupe_off_exceeds ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+
+running 8 tests
+test hibernate_wake_new_generations_do_not_create_mega_delta ... ok
+test duplicate_and_dedupe_off_replays_never_duplicate_state_events ... ok
+test missing_observations_become_unobserved_not_fabricated ... ok
+test out_of_order_observations_fold_identically ... ok
+test rapid_toggle_within_one_second_is_exact_and_bounded ... ok
+test run_hibernate_run_and_range_clipping_conserve_time ... ok
+test same_timestamp_conflict_is_rejected_with_anomaly ... ok
+test randomized_streams_conserve_state_time ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+
+running 53 tests
+test dedupe::tests::duplicate_key_is_duplicate_even_if_seq_is_newer_than_watermark ... ok
+test dedupe::tests::equal_seq_without_exact_key_is_stale ... ok
+test dedupe::tests::first_sample_is_accepted ... ok
+test dedupe::tests::newer_seq_is_accepted ... ok
+test dedupe::tests::older_seq_is_stale ... ok
+test delta::tests::equal_value_is_zero_delta ... ok
+test delta::tests::first_source_is_baseline_zero ... ok
+test delta::tests::lost_state_rebaselines_to_incoming_and_counts_zero ... ok
+test delta::tests::lower_value_same_gen_restarts_from_zero ... ok
+test delta::tests::new_generation_starts_from_full_value ... ok
+test delta::tests::normal_delta ... ok
+test delta::tests::reset_safety_after_max_value ... ok
+test delta::tests::u64_max_values_do_not_overflow ... ok
+test delta::tests::zero_to_zero_is_zero_delta ... ok
+test ledger::tests::counter_rising_while_hibernated_is_counted_and_flagged ... ok
+test ledger::tests::duplicate_and_stale_are_noops ... ok
+test ledger::tests::fork_is_a_new_machine_and_parent_is_untouched ... ok
+test ledger::tests::memory_gauge_drop_and_new_process_are_not_counter_anomalies ... ok
+test ledger::tests::memory_gauge_integrates_across_state_lost_while_counters_rebaseline ... ok
+test ledger::tests::memory_not_integrated_across_hibernate_wake_and_logs_gaps ... ok
+test ledger::tests::memory_trapezoid_and_gap_loss ... ok
+test ledger::tests::net_rx_and_tx_are_independent_buckets ... ok
+test ledger::tests::new_epoch_can_restart_seq_and_rebaselines_existing_sources ... ok
+test ledger::tests::reset_and_generation_change_are_anomalies_but_still_counted ... ok
+test ledger::tests::stale_seq_is_rejected_without_changing_anything ... ok
+test loss::tests::bounds_match_the_loss_table ... ok
+test loss::tests::lost_state_note_carries_the_bound ... ok
+test loss::tests::memory_gap_rounds_up_to_whole_milliseconds ... ok
+test loss::tests::state_loss_adds_unobserved_window ... ok
+test memory::tests::backwards_interval_is_zero ... ok
+test memory::tests::conversion_helpers ... ok
+test memory::tests::falling_memory ... ok
+test memory::tests::flat_memory ... ok
+test memory::tests::gap_equal_to_max_is_fully_integrated ... ok
+test memory::tests::gap_over_max_clamps_and_reports_unobserved ... ok
+test memory::tests::odd_sum_rounds_down_floor ... ok
+test memory::tests::rising_memory ... ok
+test memory::tests::u64_max_bytes_and_gap_do_not_overflow ... ok
+test memory::tests::zero_length_interval_is_zero ... ok
+test memory::tests::zero_max_gap_marks_everything_unobserved ... ok
+test state::tests::conflicting_states_at_same_instant_take_last_in_input_order ... ok
+test state::tests::duplicate_event_is_ignored ... ok
+test state::tests::empty_events_have_zero_interval ... ok
+test state::tests::gap_equal_to_max_is_fully_integrated ... ok
+test state::tests::gap_window_clipping_conserves_time ... ok
+test state::tests::hibernated_run_hibernated_within_one_second ... ok
+test state::tests::long_gap_becomes_unobserved_after_one_interval ... ok
+test state::tests::out_of_order_events_are_sorted ... ok
+test state::tests::rapid_toggle_is_represented_without_overlap ... ok
+test state::tests::run_hibernate_run ... ok
+test state::tests::single_event_has_zero_duration ... ok
+test state::tests::unknown_time_is_unobserved_and_conserved ... ok
+test state::tests::window_clips_to_range_and_boundary_state ... ok
+
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+     Running tests/state_flow.rs (target/debug/build/meter-collector/48c222b689ce9bcb/out/state_flow-48c222b689ce9bcb)
+     Running unittests src/lib.rs (target/debug/build/meter-core/2e07387f098f04b3/out/meter_core-2e07387f098f04b3)
+     Running tests/properties.rs (target/debug/build/meter-core/c381a672780f3914/out/properties-c381a672780f3914)
+test dedupe_decision_matches_spec ... ok
+test p01_idempotence ... ok
+test p02_monotonicity ... ok
+test p03_non_negative_deltas ... ok
+test p04_additivity ... ok
+test p06_reset_safety ... ok
+test p05_state_time_conservation ... ok
+test p07_fork_independence ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.20s
+
+
+running 2 tests
+     Running unittests src/main.rs (target/debug/build/virtax-meter-cli/ee2c86fd8802800a/out/virtax_meter-ee2c86fd8802800a)
+test torture::tests::rng_is_deterministic_for_seed ... ok
+test torture::tests::utc_formatting_matches_known_epoch ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+     Running unittests src/bin/refmeter.rs (target/debug/build/virtax-meter-cli/c0667446deefca51/out/virtax_meter_ref-c0667446deefca51)
+test tests::journal_mapping_reuses_independent_tokenizer ... ok
+test tests::parses_pss_and_falls_back_to_rss ... ok
+test tests::parses_stat_anchored_on_last_paren ... ok
+test tests::pss_integral_is_integer_trapezoid ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test collector_refuses_exposed_bind_without_token ... ok
+test invalid_agent_duration_is_rejected_before_startup ... ok
+test collector_subprocess_auth_usage_cli_and_restart_durability ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli_flow.rs (target/debug/build/virtax-meter-cli/9ba437aa354b477d/out/cli_flow-9ba437aa354b477d)
+   Doc-tests meter_agent
+   Doc-tests meter_collector
+   Doc-tests meter_core

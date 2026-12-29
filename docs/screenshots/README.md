@@ -1,5 +1,7 @@
 # Screenshot index
 
+> **All-in-one sequential walkthrough:** [`virtax-meter-screenshots-walkthrough.pdf`](./virtax-meter-screenshots-walkthrough.pdf) embeds all 16 captured screenshots in order (one per page) with gate, explanation, raw log and video-use note. Text version: [`WALKTHROUGH.md`](./WALKTHROUGH.md).
+
 Curated, committed evidence screenshots for **virtax-meter**. Raw text logs live in `docs/day1/` and `docs/results/`; screenshots are the human-readable companion for the README, video, and judges.
 
 ## Capture rules

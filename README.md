@@ -478,7 +478,7 @@ Being explicit about this is part of the success criteria. This list includes th
 - **Public repo:** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter> (public).
 - **README:** this file (what it does, how to run it, what is new, results, limits).
 - **Results table:** above and in [`docs/results.md`](./docs/results.md), copied from raw reports under [`docs/results/`](./docs/results/); independent reference reports and raw logs are committed.
-- **Screenshots:** curated evidence in [`docs/screenshots/`](./docs/screenshots/README.md), linked from this README and rendered from the recorded raw command outputs (text logs remain the primary evidence).
+- **Screenshots:** curated evidence in [`docs/screenshots/`](./docs/screenshots/README.md), linked from this README and rendered from the recorded raw command outputs (text logs remain the primary evidence). All 16 captured images in sequence with explanations are in the single-file [`walkthrough PDF`](./docs/screenshots/virtax-meter-screenshots-walkthrough.pdf) (and [`WALKTHROUGH.md`](./docs/screenshots/WALKTHROUGH.md)).
 - **Video (2:54):** [GitHub release asset MP4](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/download/demo-v1/virtax-meter-demo.mp4) ([release page](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/tag/demo-v1)); chapters, commands shown and source evidence in [`docs/results/video.md`](./docs/results/video.md).
 - **Submission:** hand-in in progress at <https://virtax.dev/hackathon/submit/>; confirmation will be saved in [`docs/submission.md`](./docs/submission.md).
 - **Video contents (actual 2:54):**

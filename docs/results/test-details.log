@@ -1,0 +1,48 @@
+== core release+proptest ==
+test state::tests::out_of_order_events_are_sorted ... ok
+test state::tests::long_gap_becomes_unobserved_after_one_interval ... ok
+test state::tests::rapid_toggle_is_represented_without_overlap ... ok
+test state::tests::run_hibernate_run ... ok
+test state::tests::single_event_has_zero_duration ... ok
+test state::tests::unknown_time_is_unobserved_and_conserved ... ok
+test state::tests::window_clips_to_range_and_boundary_state ... ok
+
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/properties.rs (target/release/build/meter-core/143fa59b9a9559cf/out/properties-143fa59b9a9559cf)
+
+running 8 tests
+test dedupe_decision_matches_spec ... ok
+test p02_monotonicity ... ok
+test p01_idempotence ... ok
+test p03_non_negative_deltas ... ok
+test p04_additivity ... ok
+test p06_reset_safety ... ok
+test p05_state_time_conservation ... ok
+test p07_fork_independence ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+   Doc-tests meter_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== retry_storm + concurrency ==
+   Compiling meter-collector v0.1.0 (/home/ubuntu/virtax-meter/crates/collector)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s
+     Running tests/concurrency.rs (target/debug/build/meter-collector/ee437819449832cb/out/concurrency-ee437819449832cb)
+
+running 1 test
+test eight_parallel_senders_apply_each_sample_once ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/retry_storm.rs (target/debug/build/meter-collector/92e54934a2c72da0/out/retry_storm-92e54934a2c72da0)
+
+running 1 test
+test five_times_replay_matches_once_and_dedupe_off_exceeds ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
