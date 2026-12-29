@@ -2,7 +2,7 @@
 
 Host-side, per-machine usage metering for [virtax](https://virtax.dev).
 
-> **Status:** C0–C7 implemented and measured on the live virtax lab (29 Dec 2026 UTC); C8 clean-checkout replay, screenshots, architecture diagram and 2:45 animated video are complete and public. Hackathon hand-in is prepared and awaiting the registered team name — see [`docs/submission.md`](./docs/submission.md). Evidence: [docs index](./docs/README.md) · [screenshots](./docs/screenshots/README.md) · [results](./docs/results.md) · [day-one findings](./docs/day1/README.md).
+> **Status:** C0–C7 implemented and measured on the live virtax lab (29 Dec 2026 UTC); C8 clean-checkout replay, screenshots, architecture diagram and 2:57 animated video are complete and public. Hackathon hand-in is prepared and awaiting the registered team name — see [`docs/submission.md`](./docs/submission.md). Evidence: [docs index](./docs/README.md) · [screenshots](./docs/screenshots/README.md) · [results](./docs/results.md) · [day-one findings](./docs/day1/README.md).
 > **Measured headline:** in the 50-cycle seed-42 torture run (4 agent kills, 9 collector restarts, 8 hibernate/wake transitions, 2 forks via capture + create-from-point, 8 replay batches / 80 duplicate deliveries), totals matched the independent 200 ms reference meter within every pre-declared bound: CPU Δ0.49 s (allowed 4.21 s including tail allowance), network Δ0 B RX and Δ0 B TX, memory Δ0.52% (allowed 2%); all 14 checks passed. The dedupe-off negative control **failed by double count** as required (+247.1 s CPU, +50,403,280 B TX, +1,103,782,362 B·s memory), and root-in-guest tamper still matched the reference (0 ns CPU diff, 0 B net diff, 0.67% memory diff). **Independent known-load checks:** 60 s wall CPU loop delivered 53.31 s of guest `/proc/stat` busy time (vCPU steal) vs 53.68 s measured by both meter and reference (0.694%); 64 MiB known payload matched 67,205,100 B tap TX = payload + 0.143% framing; memory 0.103% vs reference. Agreement with the reference is 0.000% on CPU/network because it reads the same host counters; the independent guest/payload measurements are the ground-truth cross-check. Full tables and raw reports: [`docs/results.md`](./docs/results.md).
 
 `virtax-meter` measures what each machine on a virtax worker actually consumed — CPU time, memory over time, network bytes, running time and hibernated time — and serves the totals through a small API and CLI.
@@ -494,23 +494,23 @@ Being explicit about this is part of the success criteria. This list includes th
 - **README:** this file (what it does, how to run it, what is new, results, limits).
 - **Results table:** above and in [`docs/results.md`](./docs/results.md), copied from raw reports under [`docs/results/`](./docs/results/); independent reference reports and raw logs are committed.
 - **Screenshots:** curated evidence in [`docs/screenshots/`](./docs/screenshots/README.md), linked from this README and rendered from the recorded raw command outputs (text logs remain the primary evidence). All 16 captured images in sequence with explanations are in the single-file [`walkthrough PDF`](./docs/screenshots/virtax-meter-screenshots-walkthrough.pdf) (and [`WALKTHROUGH.md`](./docs/screenshots/WALKTHROUGH.md)).
-- **Video (2:45, in repo):** [play/download `docs/video/virtax-meter-demo.mp4`](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/blob/main/docs/video/virtax-meter-demo.mp4) ([raw file](https://raw.githubusercontent.com/mdsraihaniqbal1999/virtax-hostmeter/main/docs/video/virtax-meter-demo.mp4); [release mirror](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/download/demo-v1/virtax-meter-demo.mp4), [release page](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/tag/demo-v1)). Progressive animated diagrams plus step-by-step terminal reveals of real recorded output; [thumbnail](./docs/video/thumbnail.png), [storyboard](./docs/video/storyboard.png). Chapters, rubric mapping, commands shown and source evidence in [`docs/results/video.md`](./docs/results/video.md).
+- **Video (2:57, in repo):** [play/download `docs/video/virtax-meter-demo.mp4`](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/blob/main/docs/video/virtax-meter-demo.mp4) ([raw file](https://raw.githubusercontent.com/mdsraihaniqbal1999/virtax-hostmeter/main/docs/video/virtax-meter-demo.mp4); [release mirror](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/download/demo-v1/virtax-meter-demo.mp4), [release page](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/tag/demo-v1)). Progressive animated diagrams plus step-by-step terminal reveals of real recorded output, with simplified narration in a calmer neural voice; [thumbnail](./docs/video/thumbnail.png), [storyboard](./docs/video/storyboard.png). Chapters, rubric mapping, commands shown and source evidence in [`docs/results/video.md`](./docs/results/video.md).
 - **Submission:** hand-in prepared for <https://virtax.dev/hackathon/submit/>; status, links and confirmation tracked in [`docs/submission.md`](./docs/submission.md).
-- **Video contents (actual 2:45, 11 scenes):**
+- **Video contents (actual 2:57, 11 scenes):**
 
 | Time | Chapter |
 |---|---|
-| 0:00–0:12 | 1 · Problem: virtax reports what was given, not what was used; host-side, no guest agent |
-| 0:12–0:30 | 2 · Under the hood: host `/proc` + tap sysfs + worker journal → numbered agent samples → one SQLite transaction → API/CLI |
-| 0:30–0:50 | 3 · Real virtax load: clean-checkout quickstart, totals climbing (compile omitted, labelled) |
-| 0:50–1:05 | 4 · Hibernate/wake: 10 live rounds at default 5 s, counters flat, totals continue |
-| 1:05–1:15 | 4 · Fork: child starts at zero, parent keeps totals |
-| 1:15–1:33 | 5 · Failures: 50-cycle seed-42 torture PASS 14/14, bounded losses |
-| 1:33–1:45 | 6 · Tamper: root inside the guest blocked, host totals match reference |
-| 1:45–2:05 | 7 · Known loads: CPU, 64 MiB payload, memory and 10× agent kills |
-| 2:05–2:20 | 8 · Negative control: dedupe off FAILS by double count as designed |
-| 2:20–2:35 | 9 · Limits: missing, lost or estimated; loss bounds and proof scope |
-| 2:35–2:45 | 10 · Try it: public repo, `./scripts/quickstart.sh`, `--torture` |
+| 0:00–0:14 | 1 · Problem: virtax reports what was given, not what it used; host-side, no guest agent |
+| 0:14–0:31 | 2 · Under the hood: host `/proc` + tap sysfs + worker journal → numbered agent samples → one SQLite transaction → API/CLI |
+| 0:31–0:49 | 3 · Real virtax load: clean-checkout quickstart, totals climbing (compile omitted, labelled) |
+| 0:49–1:06 | 4 · Hibernate/wake: 10 live rounds at default 5 s, counters flat, totals continue |
+| 1:06–1:17 | 4 · Fork: children start at zero, parent keeps totals |
+| 1:17–1:34 | 5 · Failures: 50-cycle seed-42 torture PASS 14/14, bounded losses |
+| 1:34–1:49 | 6 · Tamper: root inside the guest blocked, host totals match reference |
+| 1:49–2:10 | 7 · Known loads: CPU, 64 MiB payload, memory and 10× agent kills |
+| 2:10–2:23 | 8 · Negative control: dedupe off FAILS by double count as designed |
+| 2:23–2:44 | 9 · Limits: missing, lost or estimated; loss bounds and proof scope |
+| 2:44–2:57 | 10 · Try it: public repo, `./scripts/quickstart.sh`, `--torture` |
 
 - **Submit:** through virtax.dev/hackathon/submit. Official deadline 2 Jan 23:59 CET (3 Jan 04:29 IST); internal submit target 31 Dec.
 - **Prep checklist:** register team on the hackathon page; join `#virtax-hackathon` on the boxd Discord and star `boxd-sh/virtax`; x86-64 Linux server with `/dev/kvm` and kernel 6.17+ (`ls -l /dev/kvm`, `uname -r`); install virtax with the one-server guide; `vx node list` shows the server.

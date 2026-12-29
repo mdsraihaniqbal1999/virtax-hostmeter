@@ -4,7 +4,7 @@
 
 - **Form:** <https://virtax.dev/hackathon/submit/> (note the trailing slash)
 - **Code (public repo):** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter>
-- **Video (2:45, ≤ 3 min, in repo):** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/blob/main/docs/video/virtax-meter-demo.mp4>
+- **Video (2:57, ≤ 3 min, in repo):** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/blob/main/docs/video/virtax-meter-demo.mp4>
 - **Video direct file:** <https://raw.githubusercontent.com/mdsraihaniqbal1999/virtax-hostmeter/main/docs/video/virtax-meter-demo.mp4>
 - **Video release mirror / page:** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/download/demo-v1/virtax-meter-demo.mp4> · <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/tag/demo-v1>
 - **Demo:** optional — not submitted; screenshots walkthrough PDF is in the repo:
@@ -20,7 +20,7 @@
 
 ## Status
 
-- [x] Public repository, README, results, screenshots, architecture diagram and 2:45 animated video ready; video and preview images committed in [`docs/video/`](./video/README.md) and mirrored on release `demo-v1`.
+- [x] Public repository, README, results, screenshots, architecture diagram and 2:57 animated video ready; video and preview images committed in [`docs/video/`](./video/README.md) and mirrored on release `demo-v1`.
 - [ ] Hand-in submitted and confirmation recorded.
 
 **Last checked:** 29 Dec 2026 UTC — submission POST with team name `virtax-meter` returned HTTP 404: `"No team is registered under this name. Use the name you registered with."` Earlier registration returned HTTP 409 (`GitHub user already on a team`), so an existing registered team name exists but has not yet been supplied. No successful hand-in yet.
