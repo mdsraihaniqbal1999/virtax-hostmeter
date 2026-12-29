@@ -2,7 +2,7 @@
 
 Host-side, per-machine usage metering for [virtax](https://virtax.dev).
 
-> **Status:** C0–C7 implemented and measured on the live virtax lab (29 Dec 2026 UTC); C8 clean-checkout replay, screenshots, architecture diagram and 2:54 video are complete and public. Hackathon hand-in is prepared and awaiting the registered team name — see [`docs/submission.md`](./docs/submission.md). Evidence: [docs index](./docs/README.md) · [screenshots](./docs/screenshots/README.md) · [results](./docs/results.md) · [day-one findings](./docs/day1-findings.md).
+> **Status:** C0–C7 implemented and measured on the live virtax lab (29 Dec 2026 UTC); C8 clean-checkout replay, screenshots, architecture diagram and 2:54 video are complete and public. Hackathon hand-in is prepared and awaiting the registered team name — see [`docs/submission.md`](./docs/submission.md). Evidence: [docs index](./docs/README.md) · [screenshots](./docs/screenshots/README.md) · [results](./docs/results.md) · [day-one findings](./docs/day1/README.md).
 > **Measured headline:** in the 50-cycle seed-42 torture run (4 agent kills, 9 collector restarts, 8 hibernate/wake transitions, 2 forks via capture + create-from-point, 8 replay batches / 80 duplicate deliveries), totals matched the independent 200 ms reference meter within every pre-declared bound: CPU Δ0.49 s (allowed 4.21 s including tail allowance), network Δ0 B RX and Δ0 B TX, memory Δ0.52% (allowed 2%); all 14 checks passed. The dedupe-off negative control **failed by double count** as required (+247.1 s CPU, +50,403,280 B TX, +1,103,782,362 B·s memory), and root-in-guest tamper still matched the reference (0 ns CPU diff, 0 B net diff, 0.67% memory diff). **Independent known-load checks:** 60 s wall CPU loop delivered 53.31 s of guest `/proc/stat` busy time (vCPU steal) vs 53.68 s measured by both meter and reference (0.694%); 64 MiB known payload matched 67,205,100 B tap TX = payload + 0.143% framing; memory 0.103% vs reference. Agreement with the reference is 0.000% on CPU/network because it reads the same host counters; the independent guest/payload measurements are the ground-truth cross-check. Full tables and raw reports: [`docs/results.md`](./docs/results.md).
 
 `virtax-meter` measures what each machine on a virtax worker actually consumed — CPU time, memory over time, network bytes, running time and hibernated time — and serves the totals through a small API and CLI.
@@ -108,7 +108,7 @@ Why this is different from other metering entries:
 
 ### What is read on the host (verified on day one, 28 Dec 2026)
 
-Full evidence is in [`docs/day1-findings.md`](./docs/day1-findings.md) and raw captures in `docs/day1/`.
+Full evidence is in [`docs/day1/README.md`](./docs/day1/README.md) and raw captures in `docs/day1/`.
 
 | Metric | Source | Verified behaviour |
 |---|---|---|
@@ -315,9 +315,8 @@ virtax-meter/
     ├── README.md               # documentation index / navigation
     ├── architecture_diagram.md # Mermaid system + sample-path diagrams
     ├── results.md              # measured error table (human summary)
-    ├── day1-findings.md        # day-one discovery findings + mapping method
-    ├── day1/                   # raw day-one probe captures
-    ├── day2/                   # raw live-run logs (agent, dedupe, hibernate, usage)
+    ├── day1/                   # day-one discovery: README.md findings + raw probe captures
+    ├── day2/                   # day-two live runs: README.md index + raw logs
     ├── results/                # pre-registered tolerances + C7 raw reports/logs + video notes
     ├── screenshots/            # indexed PNG evidence + one-file walkthrough PDF
     ├── plan.md                 # component-by-component build + cross-testing plan
@@ -515,7 +514,7 @@ Being explicit about this is part of the success criteria. This list includes th
 - **Submit:** through virtax.dev/hackathon/submit. Official deadline 2 Jan 23:59 CET (3 Jan 04:29 IST); internal submit target 31 Dec.
 - **Prep checklist:** register team on the hackathon page; join `#virtax-hackathon` on the boxd Discord and star `boxd-sh/virtax`; x86-64 Linux server with `/dev/kvm` and kernel 6.17+ (`ls -l /dev/kvm`, `uname -r`); install virtax with the one-server guide; `vx node list` shows the server.
 
-**Evidence preview:** [screenshots index](./docs/screenshots/README.md) · [measured results](./docs/results.md) · [day-one findings](./docs/day1-findings.md)
+**Evidence preview:** [screenshots index](./docs/screenshots/README.md) · [measured results](./docs/results.md) · [day-one findings](./docs/day1/README.md)
 
 ![Live usage](docs/screenshots/08-c6-live-usage.png)
 

@@ -14,9 +14,8 @@ Start here for the project overview, then follow the links for proof, evidence a
 
 | Path | What it contains |
 |---|---|
-| [`day1-findings.md`](./day1-findings.md) | Day-one findings: VMM/tap → machine mapping, network direction, CPU/PSS sources, hibernate/wake/fork/pause |
-| [`day1/`](./day1/) | Raw day-one probe captures (`probe.txt`, `measurements.txt`, `reverify-hibernate.txt`, node list, host checks) |
-| [`day2/`](./day2/) | Raw live-run logs: agent spool/resume, dedupe/live usage, 10 hibernate/wake rounds, fresh C6 usage (human/JSON/HTTP) |
+| [`day1/`](./day1/) | Day-one discovery: [`README.md`](./day1/README.md) findings (VMM/tap → machine mapping, network direction, CPU/PSS sources, hibernate/wake/fork/pause) + raw probe captures (`probe.txt`, `measurements.txt`, `reverify-hibernate.txt`, node list, host checks) |
+| [`day2/`](./day2/) | Day-two live runs: [`README.md`](./day2/README.md) index + raw logs (`c3-live.txt`, `c4-c6-live.txt`, `c5-live.txt`, `c8-live-usage.txt`) for agent spool/resume, dedupe/auth/live usage, 10 hibernate/wake rounds and fresh usage (human/JSON/HTTP) |
 | [`results/`](./results/) | Pre-declared `tolerances.md`; seed-42 torture reports; dedupe-off negative control; tamper log/JSON; known-load reports; clean quickstart replay log; test logs; `video.md` |
 | [`screenshots/`](./screenshots/) | Curated evidence PNGs + index ([`screenshots/README.md`](./screenshots/README.md)) + sequential [`WALKTHROUGH.md`](./screenshots/WALKTHROUGH.md) + one-file [`walkthrough PDF`](./screenshots/virtax-meter-screenshots-walkthrough.pdf) |
 

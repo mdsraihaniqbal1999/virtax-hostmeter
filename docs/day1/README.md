@@ -1,12 +1,18 @@
-# Day-one findings (29 Dec 2026, probe window 28 Dec 19:10–19:16 UTC)
+# Day 1 — discovery findings
+
+_Probe window: 28 Dec 19:10–19:16 UTC; findings written 29 Dec 2026._
 
 Observed on the real single-node virtax worker (`virtax-host`, GCP `n2-standard-2`,
 Ubuntu 24.04.5, kernel `7.0.0-1022-gcp`, x86-64). Raw evidence:
 
-- `docs/day1/probe.txt` — `sudo bash scripts/probe.sh` snapshot after the lab was running.
-- `docs/day1/probe-machines.txt` — `probe_machine` example output for M1, M2 and M3 (CPU, PSS, tap bytes, generations, spares/unmapped).
-- `docs/day1/reverify-hibernate.txt` — before/while/after probe output and live mapping across a second M1 hibernate/wake.
-- `docs/day1/measurements.txt` — recorded CPU, memory, network, hibernate/wake, fork and pause/resume measurements.
+Raw evidence in this folder:
+
+- [`g0-host-checks.txt`](./g0-host-checks.txt) — host kernel, KVM and tool checks.
+- [`g0-vx-node-list.txt`](./g0-vx-node-list.txt) — single-node cluster is up.
+- [`probe.txt`](./probe.txt) — `sudo bash scripts/probe.sh` snapshot after the lab was running.
+- [`probe-machines.txt`](./probe-machines.txt) — `probe_machine` example output for M1, M2 and M3 (CPU, PSS, tap bytes, generations, spares/unmapped).
+- [`reverify-hibernate.txt`](./reverify-hibernate.txt) — before/while/after probe output and live mapping across a second M1 hibernate/wake.
+- [`measurements.txt`](./measurements.txt) — recorded CPU, memory, network, hibernate/wake, fork and pause/resume measurements.
 - Captured fixtures under `crates/agent/tests/fixtures/` (real `/proc/14895` M1 VMM, `/proc/14836` M2, `/proc/17727` M3, `/proc/8914` spare, three taps, `vx/machines.json`, worker journal snippet).
 
 ## Summary
@@ -102,7 +108,7 @@ Note on the kernel 7.0 `/proc/<pid>/smaps_rollup`: guest RAM appears largely in 
   phase `hibernated`, `on=null`; worker logged `a vmm is ended pid=8923` and `the tap is gone tap=virtax-xb7fbf67`; tap disappeared from `/sys/class/net`.
 - **Wake** beginning 19:14:45 UTC, done 19:14:48:
   phase `running`, `on=worker-0`; spare VMM PID 14895 took over `virtax-xb7fbf67`; tap name was **reused** but `ifindex` changed **6 -> 8** and counters reset to `rx=0 tx=0`; the guest's `sleep` process was still running. A new spare VMM was started (17727, later promoted to M3).
-  A second hibernate/wake check (captured in `docs/day1/reverify-hibernate.txt`) confirmed the rule again: while hibernated the probe reports `phase=hibernated`, `state=hibernated`, no process/tap readings, and the tap disappears; after wake the same machine maps to promoted spare PID 18012 and tap `virtax-xb7fbf67` with **ifindex 10** and zeroed counters. `unmapped_pids` and `unmapped_taps` stayed empty.
+  A second hibernate/wake check (captured in [`reverify-hibernate.txt`](./reverify-hibernate.txt)) confirmed the rule again: while hibernated the probe reports `phase=hibernated`, `state=hibernated`, no process/tap readings, and the tap disappears; after wake the same machine maps to promoted spare PID 18012 and tap `virtax-xb7fbf67` with **ifindex 10** and zeroed counters. `unmapped_pids` and `unmapped_taps` stayed empty.
 - **Fork**: `vx machine capture M1 --name meter-point-m1` at 19:15:15 produced ready point `pnt_d096baeb86e246bb9c0c` with frozen boot disk `dsk_cb9b5851ffe9880ffa52`. Creating directly from the frozen disk failed with `a frozen disk can be copied, and no machine can have it as a block`; after `vx disk copy` to `dsk_710fe76afa1e2c194902` (name `meter-boot3`), creating without `--net` failed with `the devices do not line up with the point the machine is to start from`. Passing `--net eth0=$NET` succeeded at 19:15:34: M3 `mch_94f56446a7683673b558`, address `10.64.0.4`, new tap `virtax-x91d2dbd` ifindex 9, VMM PID 17727 (promoted spare). Parent M1 kept the same machine ID/PID/tap; after capture both M1 and M3 had smaller independent resident VMM memory (M1 PSS ~13.8 MB, M3 ~10.3 MB: restored/captured memory is lazily resident).
 - **Pause/resume** on M3: `vx machine pause M3 --wait` returned phase `paused`; VMM PID 17727, tap `virtax-x91d2dbd` and ifindex 9 stayed unchanged, `on=worker-0` remained; `vx machine resume M3 --wait` returned `running`. No new generation.
 
@@ -119,7 +125,7 @@ spares: 8914, 18012 (no tun fd)
 
 ## Open issues / fallbacks
 
-- **Event stream / state source (resolved in C5)**: `vx machine list --json` polling is the state source of truth, carried as the `state` field of each accepted agent sample (default 5 s tick; no separate 1 s poller or SDK event stream). The Rust SDK `client.events().watch` probe was not completed. C5 measured 10 hibernate/wake rounds live: hibernate poll latency 1,672–4,043 ms and wake 4,736–4,783 ms from command completion to the first state observation; every snapshot conserved time exactly and during-hibernate counters/memory were flat (`docs/day2/c5-live.txt`).
+- **Event stream / state source (resolved in C5)**: `vx machine list --json` polling is the state source of truth, carried as the `state` field of each accepted agent sample (default 5 s tick; no separate 1 s poller or SDK event stream). The Rust SDK `client.events().watch` probe was not completed. C5 measured 10 hibernate/wake rounds live: hibernate poll latency 1,672–4,043 ms and wake 4,736–4,783 ms from command completion to the first state observation; every snapshot conserved time exactly and during-hibernate counters/memory were flat ([`../day2/c5-live.txt`](../day2/c5-live.txt)).
 - **Journal availability**: tap -> machine uses the current `journalctl -u virtax-worker` history (89,656 bytes of worker messages at probe time). Persistent journal is present (24 MB archived/active). If journal history is cleared while a tap is alive, that tap is reported as `unmapped` rather than guessed; a restart/recreate of the tap restores mapping via the new journal line. For production hardening, a cursor-based incremental reader or a worker mapping API would be better.
 - **Paused state**: mapped to `Running` for state-time accounting because the VMM, tap and memory remain on the worker; CPU/net counters simply stay flat while paused. If a separate paused bucket is wanted later, `To meter-core` `RunState` would need extending.
 - **Moving/live move** and multi-worker wake: not tested in single-node lab (out of hackathon proof scope; all keys remain machine-scoped).

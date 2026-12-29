@@ -12,7 +12,7 @@
 | 0:00–0:12 | Title: host-side metering, no guest agent | CPU, memory over time (PSS), network bytes, running/hibernated time |
 | 0:12–0:26 | The gap: what virtax reports is given, not used | README §1 cross-check of capacity commands, usage reports and OpenTelemetry |
 | 0:26–0:42 | Architecture: host agent → SQLite collector → API/CLI | README §3, §4, §5 |
-| 0:42–1:02 | Day-one findings that shaped the meter | [`day1-findings.md`](../day1-findings.md), [`day1/probe.txt`](../day1/probe.txt), [`day1/measurements.txt`](../day1/measurements.txt) |
+| 0:42–1:02 | Day-one findings that shaped the meter | [`day1/README.md`](../day1/README.md), [`day1/probe.txt`](../day1/probe.txt), [`day1/measurements.txt`](../day1/measurements.txt) |
 | 1:02–1:22 | Live run: clean quickstart, before/after load | [`quickstart-clean.log`](./quickstart-clean.log), [`day2/c8-live-usage.txt`](../day2/c8-live-usage.txt) |
 | 1:22–1:36 | Hibernate / wake, 10 live rounds at default 5 s | [`day2/c5-live.txt`](../day2/c5-live.txt) |
 | 1:36–1:50 | Fork isolation, root-in-guest tamper, duplicates | [`run-42.md`](./run-42.md), [`tamper-42.log`](./tamper-42.log), [`negctl-42.md`](./negctl-42.md) |

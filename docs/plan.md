@@ -173,7 +173,7 @@ Build order = dependency order. Each component has **deliverables**, **unit test
 - [ ] Send a file of known size: confirm tap rx/tx rises by ≈ payload + headers.
 - [ ] Compare guest-observed memory with host PSS/RSS; note page cache, ballooning, overcommit effects.
 - [ ] Hibernate: does the VMM process disappear? What does `vx` report? Where does state transition appear? Same for wake and fork.
-- [ ] Record all answers in `docs/day1-findings.md` and update README §3/§8 accordingly.
+- [ ] Record all answers in `docs/day1/README.md` and update README §3/§8 accordingly.
 
 **Unit tests** (against fixtures): parse real captured `/proc` and `/sys` samples; process disappearance/reappearance; two taps on one machine; multiple processes per machine if applicable; pid reuse with different starttime; missing smaps_rollup falls back to Rss.
 
@@ -347,7 +347,7 @@ Every seam is tested twice: with fixtures (fast, CI) and with real virtax (slow,
 - [ ] Start one machine; find VMM process (`pgrep -af virtax-vmm`) and tap (`ip -d link`); solve both mappings.
 - [ ] CPU load → process CPU time rises; known-size transfer → tap counters rise.
 - [ ] Check whether process memory (PSS/RSS) reflects machine usage; check hibernate/fork effects.
-- [ ] Write `docs/day1-findings.md`; **gate: do not build counting beyond core until mappings are settled.**
+- [ ] Write `docs/day1/README.md`; **gate: do not build counting beyond core until mappings are settled.**
 - [ ] Probe prints CPU, memory, bytes for one machine.
 - [ ] C3 agent ticker + state file + spool.
 
@@ -397,6 +397,6 @@ Every seam is tested twice: with fixtures (fast, CI) and with real virtax (slow,
 - [ ] README: what it does, how to run it verbatim from clean checkout, what is new, measured error table, known limits and what does not work.
 - [x] Results table + raw torture logs (`docs/results/`) committed.
 - [x] Torture test passes with seed; dedupe-off run fails as designed; root tamper test passes.
-- [ ] Day-one findings documented (`docs/day1-findings.md`) with mapping method and memory-semantics finding.
+- [ ] Day-one findings documented (`docs/day1/README.md`) with mapping method and memory-semantics finding.
 - [ ] Video ≤ 3 minutes following README §10 timings.
 - [ ] Submitted via virtax.dev/hackathon/submit.

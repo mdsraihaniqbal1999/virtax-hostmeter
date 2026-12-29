@@ -2,7 +2,7 @@
 
 Companion to [`README.md`](../README.md) and [`plan.md`](./plan.md). This is the **ordered list of commands, files and gates** to execute from today to submission.
 
-**Rule:** do not cross a **GATE** until its checkbox passes. If a gate fails, stop, record what failed in `docs/day1-findings.md` or `docs/results.md`, and apply that phase's fallback/cut line. No silent workarounds.
+**Rule:** do not cross a **GATE** until its checkbox passes. If a gate fails, stop, record what failed in `docs/day1/README.md` or `docs/results.md`, and apply that phase's fallback/cut line. No silent workarounds.
 
 ## Legend
 
@@ -51,9 +51,8 @@ virtax-meter/
     ├── README.md                       # documentation index
     ├── architecture_diagram.md
     ├── results.md
-    ├── day1-findings.md
-    ├── day1/                           # raw probes
-    ├── day2/                           # raw live runs
+    ├── day1/                           # README.md findings + raw probes
+    ├── day2/                           # README.md index + raw live runs
     ├── results/                        # tolerances + C7 reports/logs + video.md
     ├── screenshots/                    # PNGs + README index + WALKTHROUGH + PDF
     ├── plan.md
@@ -412,7 +411,7 @@ cargo test --workspace
 # Measured results (fill only from recorded runs; never hand-edit numbers)
 (placeholder — populated after 30 Dec runs)
 EOF
-[laptop] printf '# Day-one findings\n\n_Filled during C2; do not code around guesses._\n' > docs/day1-findings.md
+[laptop] printf '# Day-one findings\n\n_Filled during C2; do not code around guesses._\n' > docs/day1/README.md
 ```
 
 Create empty placeholders for fixtures later: `crates/agent/tests/fixtures/proc/.gitkeep`, `.../sys/class/net/.gitkeep`, `.../vx/.gitkeep` (or real captured files in C2). `scripts/probe.sh` is written in C2.
@@ -546,7 +545,7 @@ Also inspect command-line of each VMM and the tap interfaces; search for the mac
 [laptop] ssh virtax-worker 'ip -o -d link show | sed "s/^/LINK /"; command -v bpftool >/dev/null && sudo bpftool net show || true; sudo ls -la /sys/fs/bpf/virtax-net 2>&1 || true'
 ```
 
-**Questions to answer (record in `docs/day1-findings.md`):**
+**Questions to answer (record in `docs/day1/README.md`):**
 
 1. **pid → machine_id**: which field identifies the machine? (cmdline arg, env var, cgroup, fd/tap, API join, or no direct mapping → then correlation by tap/creation time). How do you distinguish a machine's VMM from spare/unused VMM processes? Does the mapping survive hibernate/wake and fork?
 2. **tap → machine_id**: how does each tap name map to machine_id/net device? What is the tap's `ifindex`, name pattern, and link details? Are there multiple taps per machine if there are multiple net devices?
@@ -693,7 +692,7 @@ If the event-stream method signature differs, inspect the crate source/docs and 
 
 (If `env.sh` only exists on laptop, create `~/virtax-one/env.sh` on the server too with the same exports, or export `VIRTAX_API`/`VIRTAX_API_KEY` in the ssh command; key = `cat ~/virtax-one/.virtax-state/api-key` copied securely, never committed.)
 
-### 4.5 Write `docs/day1-findings.md`
+### 4.5 Write `docs/day1/README.md`
 
 Use this template and fill every field from actual probe output, quoting evidence files under `docs/day1/`:
 
@@ -758,7 +757,7 @@ Also add fixture cases for: process disappearance/reappearance, pid reuse with d
 
 **GATE G2:**
 
-- [ ] `docs/day1-findings.md` filled from real measurements; raw evidence in `docs/day1/`.
+- [ ] `docs/day1/README.md` filled from real measurements; raw evidence in `docs/day1/`.
 - [ ] pid → machine_id and tap → machine_id resolved with a deterministic rule; spares handled.
 - [ ] Network bytes verified against a known 32 MiB transfer; rx/tx direction recorded; fallback recorded if sysfs does not count.
 - [ ] CPU, memory (PSS/RSS), hibernate/wake, fork, and state phases measured and written down.
@@ -1076,7 +1075,7 @@ Expected: positive run exits pass; negative control writes a report whose `verdi
   - [ ] What it does; architecture; quick start **verbatim**; what is new.
   - [ ] Measured error table filled with real numbers + link to `docs/results/` raw runs.
   - [ ] Known limits; "Not done / does not work" filled (no placeholders like "fill in after…").
-  - [ ] Day-one finding summary (mapping method, counter source, memory semantics) and link to `docs/day1-findings.md`.
+  - [ ] Day-one finding summary (mapping method, counter source, memory semantics) and link to `docs/day1/README.md`.
   - [ ] Exact quick start uses same flags/binary names as implemented (compare `--help`).
 - `docs/results.md` complete and consistent with README numbers (same source files).
 
@@ -1149,7 +1148,7 @@ Upload (unlisted/YouTube or direct file) and put link in README §10 before subm
 
 - [ ] Features frozen; `cargo test --workspace`, `./scripts/dev-check.sh` green on server from clean checkout.
 - [ ] README quick start + `scripts/quickstart.sh` replay verified on clean server copy.
-- [ ] Results tables filled from raw runs; `docs/results/`, `docs/day1/`, `docs/day1-findings.md` committed.
+- [ ] Results tables filled from raw runs; `docs/results/`, `docs/day1/`, `docs/day1/README.md` committed.
 - [ ] All **Required** screenshots in the Evidence plan are in `docs/screenshots/`, indexed in `docs/screenshots/README.md`, redacted, and linked from README where relevant.
 - [ ] No secrets/DB/run outputs tracked; `.gitignore` verified.
 - [ ] Repo public; video ≤ 3 min uploaded and linked; submission filed and confirmation saved.
@@ -1182,7 +1181,7 @@ From `docs/plan.md`; apply early, not at 23:59:
 ## 11. End-of-day routine (every day)
 
 - [ ] `./scripts/dev-check.sh` green on server; all tests committed.
-- [ ] `docs/day1-findings.md` / `docs/results.md` updated with today's evidence paths.
+- [ ] `docs/day1/README.md` / `docs/results.md` updated with today's evidence paths.
 - [ ] `git status --short` clean (no `.virtax-state`, DBs, run/, keys); commit + push if remote exists.
 - [ ] `vx node list`: worker still `serving included alive`.
 - [ ] Stop/remove stray lab machines/points/disks if disk or memory is tight (pool is finite; keep M1/M2/M3 only while needed for the next test).

@@ -1,6 +1,6 @@
 //! Machine metadata and the tap-to-machine mapping.
 //!
-//! Day-one probe findings (see `docs/day1-findings.md`):
+//! Day-one probe findings (see `docs/day1/README.md`):
 //! - `virtax.machine.id=<id>` and `tap=<tap>` appear together on the worker's
 //!   "the tap carries its net ..." journal line. The "the tap is gone" line
 //!   retires it. This is the deterministic tap -> machine relation.

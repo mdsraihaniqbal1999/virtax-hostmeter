@@ -2,7 +2,7 @@
 
 > **All-in-one sequential walkthrough:** [`virtax-meter-screenshots-walkthrough.pdf`](./virtax-meter-screenshots-walkthrough.pdf) embeds all 16 captured screenshots in order (one per page) with gate, explanation, raw log and video-use note. Text version: [`WALKTHROUGH.md`](./WALKTHROUGH.md).
 
-Curated, committed evidence screenshots for **virtax-meter**. Raw text logs live in `docs/day1/` and `docs/results/`; screenshots are the human-readable companion for the README, video, and judges.
+Curated, committed evidence screenshots for **virtax-meter**. Raw text logs live in `docs/day1/`, `docs/day2/` and `docs/results/`; screenshots are the human-readable companion for the README, video, and judges.
 
 ## Capture rules
 
@@ -36,7 +36,7 @@ Required screenshots captured so far are indexed below; only the hand-in confirm
 
 | Done | File | Gate | Caption |
 |---|---|---|---|
-| [ ] | `01-g0-install-up.png` | G0 | `Virtax <version> is up!` install output. Not captured; install output is in `docs/day1/`. |
+| [ ] | `01-g0-install-up.png` | G0 | `Virtax <version> is up!` install output. Not captured; install/host checks are in `docs/day1/g0-host-checks.txt`. |
 | [x] | [`02-c0-tests-green.png`](./02-c0-tests-green.png) | C0/C1 | `./scripts/dev-check.sh`: fmt clean, clippy `-D warnings` clean, workspace tests 141 passed / 0 failed. |
 | [x] | [`03-c1-core-properties.png`](./03-c1-core-properties.png) | G1 | `cargo test -p meter-core --release --features proptest`: 53 unit + 8 property tests green. |
 | [x] | [`06-c3-agent-running.png`](./06-c3-agent-running.png) | G3 | Agent ticks, `state.json` epoch/sequence, spool draining and clean resume after restart. Raw: `docs/day2/c3-live.txt`. |
@@ -46,7 +46,7 @@ Required screenshots captured so far are indexed below; only the hand-in confirm
 ## Raw text evidence cross-reference
 
 - `docs/day1/g0-vx-node-list.txt` — single-node cluster check.
-- `docs/day1/probe.txt`, `docs/day1/measurements.txt`, `docs/day1/counters.txt` — day-one probe, mapping and known-byte direction evidence.
+- `docs/day1/probe.txt`, `docs/day1/measurements.txt` — day-one probe, mapping and known-byte direction evidence.
 - `docs/day2/c3-live.txt` — agent ticks, spool and restart replay.
 - `docs/day2/c5-live.txt` — 10 hibernate/wake rounds at default 5 s.
 - `docs/day2/c8-live-usage.txt` — fresh C6 live usage, JSON and HTTP agreement.

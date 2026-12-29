@@ -150,4 +150,4 @@ sequenceDiagram
 - **Transport:** agent → collector is HTTP with a shared bearer token (`--token-file`) when it crosses a network; default bind is localhost. TLS is out of scope for the hackathon.
 - **Bounded failure window:** at the default 5 s tick, a crash or source replacement loses at most about one interval plus the source tail; the loss ledger states the bound per event. Long agent outages are recorded as lost, not invented.
 
-Related docs: [README](../README.md) · [docs index](./README.md) · [measured results](./results.md) · [day-one findings](./day1-findings.md) · [screenshots walkthrough PDF](./screenshots/virtax-meter-screenshots-walkthrough.pdf).
+Related docs: [README](../README.md) · [docs index](./README.md) · [measured results](./results.md) · [day-one findings](./day1/README.md) · [screenshots walkthrough PDF](./screenshots/virtax-meter-screenshots-walkthrough.pdf).
