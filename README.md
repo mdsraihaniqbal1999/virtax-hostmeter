@@ -114,7 +114,7 @@ Full evidence is in [`docs/day1-findings.md`](./docs/day1-findings.md) and raw c
 | Process identity | `pid` + `starttime` (`/proc/<pid>/stat` field 22) | Hibernate exits the VMM; wake promotes a spare with a new PID. PID reuse with a new starttime is a new generation. |
 | Tap identity | `ifindex` + tap name | Hibernate removes the tap; wake reuses the same name with a new ifindex and counters reset to zero. |
 | Tap → machine mapping | Worker journal (`journalctl -u virtax-worker`): `the tap carries its net tap=virtax-x...` inside the `virtax.machine.id=mch_...` span binds the tap; `the tap is gone tap=...` retires it | VMM → tap is read from `/proc/<pid>/fdinfo/<fd>` `iff: virtax-x...` for the VMM's `/dev/net/tun` fd. VMMs with no tap fd are pre-started spares and are never counted. |
-| Machine state | `vx machine list --json` phase polling (1 s reconciliation) | Observed phases: `running`, `paused`, `hibernated`, `stopped`. `running` and `paused` map to `Running` (paused keeps VMM, tap and resident memory); `hibernated` maps to `Hibernated`; other phases map to `Unknown`/unobserved. The event stream remains a possible future improvement; polling is verified. |
+| Machine state | `vx machine list --json` phase polling once per agent sample tick (default 5 s) | Observed phases: `running`, `paused`, `hibernated`, `stopped`. `running` and `paused` map to `Running` (paused keeps VMM, tap and resident memory); `hibernated` maps to `Hibernated`; other phases map to `Unknown`/unobserved. Every accepted sample carries the phase at sample time; the collector folds those observations. Polling (not the SDK event stream) is the verified source of truth, so transition timing is bounded by the sample interval. |
 
 > **Day-one mapping rule (implemented in `meter-agent`):**
 > 1. Find `virtax-vmm` processes by `argv[0]` basename (not substring — the worker's argv also mentions `virtax-vmm`).
@@ -173,9 +173,13 @@ These rules are the core of the project and live in `meter-core` as pure functio
 
 **State intervals**
 
-- The state tracker records `(machine_id, state, ts)` transitions from the metadata source.
+- **Source of truth:** the `state` field of every accepted agent sample, from `vx machine list --json` phase polling at the agent sample tick (default 5 s). Every accepted sample records one observation in `state_events` inside the same SQLite transaction as the sample.
+- **Stable event ID:** `event_id` is a deterministic FNV-1a hash of `(machine, state, ts, agent, epoch, seq)`. Replaying the identical sample hits the primary key and changes neither state events nor totals, even with dedupe disabled.
+- **Impossible transitions:** two different states for one machine at the same timestamp cannot come from one host clock. The first observation wins, the conflicting observation is rejected, and `anomalies(kind='state_conflict')` records both states.
+- **Fold:** observations are sorted by timestamp; each observation attributes the interval until the next one to its state. `Unknown` counts as unobserved. If a gap exceeds `max_gap` (15 s = 3 default intervals), only one nominal sample interval keeps the previous state and the remainder becomes `unobserved_ms`; a long blind spot (agent/collector outage) is never fabricated as running time. No state time is invented before the first or after the last observation, and `from`/`to` queries clip coverage to the intersection with the observed span.
 - Running and hibernated time are accumulated **separately**; counters are expected to stay flat while hibernated. If a counter rises while state = hibernated, the hard calculation still counts the counter (usage is usage) and an anomaly is logged.
-- An observed state gap is `unobserved_ms`; totals satisfy `running_ms + hibernated_ms + unobserved_ms = covered wall time`.
+- **Conservation:** `running_ms + hibernated_ms + unobserved_ms = covered wall time` for every range (exactly, with saturating overflow guards).
+- **Memory across state changes:** the memory gauge is integrated only across `Running → Running` intervals. A `Running ↔ Hibernated` transition leaves that transition interval out of the integral and logs a bounded `hibernate_gap` row (≤ one sample interval × RSS); `Running ↔ Unknown` does the same as `memory_gap`. A hibernated machine's memory integral therefore never runs while it is hibernated, and wake does not create a trapezoid ramp from zero.
 
 **Loss ledger**
 
@@ -188,7 +192,8 @@ Every potentially lost quantity is written to `losses` with reason, timestamp an
 | Agent state file lost | ≤ 5 s + unobserved window (recorded) | same |
 | Collector down, spool available | 0 (replayed) | 0 |
 | Spool overflow (bounded, default 1 h) | recorded per dropped span | recorded |
-| State transition timing | ≤ event latency (fallback: poll interval 1 s) | — |
+| State transition timing | ≤ poll interval (default 5 s; C5 measured: hibernate 1.67–4.04 s, wake 4.74–4.78 s) | — |
+| State-transition memory gap (`Running ↔ Hibernated`, logged as `hibernate_gap`) | — | ≤ poll interval × RSS |
 
 ---
 
@@ -396,7 +401,7 @@ A separate high-frequency **reference meter** (200 ms sampling, no dedupe/spool 
 | CPU burn, known duration | — | — | — | — |
 | Network payload, known size | — | — | — | — |
 | Memory integral (byte-seconds) | — | — | — | — |
-| Hibernate + wake (10 rounds) | counters flat while hibernated, state times correct | — | — | — |
+| Hibernate + wake (10 rounds, C5 live) | counters flat while hibernated, state times correct | 10/10 rounds: during hibernate running +0 ms, CPU/net/memory +0; `hibernated_ms` +10,001–10,005 ms per round; wake first-reading CPU 110–190 ms, net 0 B; conservation exact at every snapshot (final M1: running 115,122 ms, hibernated 150,128 ms, unobserved 0); poll latency hibernate 1,672–4,043 ms, wake 4,736–4,783 ms; 20 `state_transition_latency` + 20 `hibernate_gap` rows, all bounds ≤5 s; 20 `generation_changed` net anomalies, zero backwards/hibernated-rise anomalies | State timing ≤5 s poll interval; transition memory bounded by ≤1 interval × RSS | ✅ ([`docs/day2/c5-live.txt`](./docs/day2/c5-live.txt)) |
 | Fork: child starts at zero, parent continues | — | — | — | — |
 | Agent kill/restart (10 rounds) | no double count, ≤ 5 s lost per crash | — | — | — |
 | Retry storm / duplicate samples | identical totals with 1× and 5× delivery | — | — | — |
@@ -414,7 +419,7 @@ Being explicit about this is part of the success criteria. This list will be upd
 
 - **Memory means host-attributed resident memory, not guest "used" memory.** PSS counts shared pages proportionally; VMM overhead and page cache are included; swapped/ballooned pages are not resident. Good for chargeback, not a guest-internal memory report.
 - **Sub-5 s memory spikes can be missed** and memory integration is sampled, not exact. CPU and network counters are cumulative, so between samples they are exact; only the tail on process/hibernate/crash is lost (≤ ≈ 5 s per event, itemised in `losses`).
-- **State transitions are verified from `vx machine list --json` polling**; the Rust SDK event stream was not required for day-one mapping and has not yet been latency-tested. Polling every 1 s is the documented fallback, so transition bounds depend on that poll interval.
+- **State transitions come from per-sample `vx machine list --json` polling, not the SDK event stream.** The phase is read at each agent sample tick (default 5 s), so transition timing is bounded by the sample interval: C5 measured hibernate poll latency 1,672–4,043 ms and wake 4,736–4,783 ms from command completion to first observation. A transition is never overlapped or fabricated; if observations are missing for more than 15 s the uncertain remainder is `unobserved_ms`. The SDK event stream remains the production hardening path for lower latency.
 - **Tap mapping depends on the worker journal.** The agent reads tap-to-machine bindings from `journalctl -u virtax-worker`; if the journal is cleared while a tap is alive, that tap is reported as unmapped rather than guessed. A cursor-based reader or control-plane mapping API would be the production hardening.
 - **Paused machines count as running.** Pause keeps the VMM, tap and resident memory on the worker while freezing guest execution; CPU/network simply stay flat, while memory and running time continue.
 - **Single-worker guarantees only.** Multi-worker, wake-on-another-server and live move are designed for (all keys are by `machine_id`; agent epoch/gen rules handle a source appearing on a new worker) but are **not tested** in this hackathon unless time remains. Live move is a stretch goal.

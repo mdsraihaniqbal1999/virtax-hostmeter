@@ -52,7 +52,8 @@ CREATE TABLE IF NOT EXISTS machine_state (
   accepted_samples INTEGER NOT NULL DEFAULT 0
 );
 
--- Reserved for C5 state-interval tracker; ingest fills this in C5.
+-- C5 state-interval tracker: one observation per accepted sample (plus any
+-- explicit transition observations); event_id dedupes replays.
 CREATE TABLE IF NOT EXISTS state_events (
   event_id TEXT PRIMARY KEY,
   machine_id TEXT NOT NULL,

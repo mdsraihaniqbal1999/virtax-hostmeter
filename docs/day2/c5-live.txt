@@ -1,0 +1,143 @@
+=== C5 live proof: 10-round hibernate/wake on real virtax ===
+date: 2026-12-29 05:10:13 UTC
+machine: mch_9eb5857f020203808e05 (meter-m1, worker-0)
+source of truth: agent per-sample phase poll (vx machine list --json)
+sample interval: 5 s; collector dedupe on; fresh DB
+
+initial usage after 3 running samples (first state_ts=1798521013126):
+{
+  "updated_at_ms": 1798521028091,
+  "cpu_ns": 30000000,
+  "memory_byte_seconds": 1707838530,
+  "net_rx_bytes": 0,
+  "net_tx_bytes": 0,
+  "running_ms": 14965,
+  "hibernated_ms": 0,
+  "unobserved_ms": 0,
+  "max_lost_ms": 5000,
+  "samples_accepted": 4
+}
+
+round 01: hib poll=4043ms (cmd  812ms) hib1->hib2: hibernated +10004ms, running +0ms, cpu +0ns, mem +0B*s | wake poll=4746ms (cmd  201ms) first reading cpu=190000000ns rx=0B tx=0B | after: running +5005ms, cpu +10000000ns, mem +62759439B*s | totals run=24979ms hib=15014ms unobs=0ms conserved=ok
+round 02: hib poll=1712ms (cmd  280ms) hib1->hib2: hibernated +10005ms, running +0ms, cpu +0ns, mem +0B*s | wake poll=4765ms (cmd  182ms) first reading cpu=120000000ns rx=0B tx=0B | after: running +5006ms, cpu +10000000ns, mem +60399763B*s | totals run=34997ms hib=30027ms unobs=0ms conserved=ok
+round 03: hib poll=1716ms (cmd  243ms) hib1->hib2: hibernated +10002ms, running +0ms, cpu +0ns, mem +0B*s | wake poll=4757ms (cmd  192ms) first reading cpu=120000000ns rx=0B tx=0B | after: running +5003ms, cpu +20000000ns, mem +60988424B*s | totals run=45012ms hib=45040ms unobs=0ms conserved=ok
+round 04: hib poll=1693ms (cmd  258ms) hib1->hib2: hibernated +10004ms, running +0ms, cpu +0ns, mem +0B*s | wake poll=4763ms (cmd  214ms) first reading cpu=120000000ns rx=0B tx=0B | after: running +5004ms, cpu +10000000ns, mem +60757544B*s | totals run=55029ms hib=60052ms unobs=0ms conserved=ok
+round 05: hib poll=1689ms (cmd  267ms) hib1->hib2: hibernated +10004ms, running +0ms, cpu +0ns, mem +0B*s | wake poll=4761ms (cmd  212ms) first reading cpu=130000000ns rx=0B tx=0B | after: running +5003ms, cpu +0ns, mem +60728630B*s | totals run=65044ms hib=75064ms unobs=0ms conserved=ok
+round 06: hib poll=1693ms (cmd  262ms) hib1->hib2: hibernated +10004ms, running +0ms, cpu +0ns, mem +0B*s | wake poll=4768ms (cmd  209ms) first reading cpu=130000000ns rx=0B tx=0B | after: running +5004ms, cpu +10000000ns, mem +60180781B*s | totals run=75060ms hib=90077ms unobs=0ms conserved=ok
+round 07: hib poll=1672ms (cmd  287ms) hib1->hib2: hibernated +10004ms, running +0ms, cpu +0ns, mem +0B*s | wake poll=4755ms (cmd  201ms) first reading cpu=130000000ns rx=0B tx=0B | after: running +5005ms, cpu +20000000ns, mem +61220505B*s | totals run=85076ms hib=105091ms unobs=0ms conserved=ok
+round 08: hib poll=1685ms (cmd  263ms) hib1->hib2: hibernated +10003ms, running +0ms, cpu +0ns, mem +0B*s | wake poll=4736ms (cmd  235ms) first reading cpu=160000000ns rx=0B tx=0B | after: running +5000ms, cpu +10000000ns, mem +64766920B*s | totals run=95087ms hib=120108ms unobs=0ms conserved=ok
+round 09: hib poll=1728ms (cmd  246ms) hib1->hib2: hibernated +10001ms, running +0ms, cpu +0ns, mem +0B*s | wake poll=4774ms (cmd  184ms) first reading cpu=120000000ns rx=0B tx=0B | after: running +5004ms, cpu +20000000ns, mem +61051242B*s | totals run=105104ms hib=135117ms unobs=0ms conserved=ok
+round 10: hib poll=1696ms (cmd  268ms) hib1->hib2: hibernated +10004ms, running +0ms, cpu +0ns, mem +0B*s | wake poll=4783ms (cmd  196ms) first reading cpu=110000000ns rx=0B tx=0B | after: running +5007ms, cpu +30000000ns, mem +61252349B*s | totals run=115122ms hib=150128ms unobs=0ms conserved=ok
+
+=== one representative round (round 1) full usage snapshots ===
+before hibernate:
+{
+  "updated_at_ms": 1798521028091,
+  "cpu_ns": 30000000,
+  "memory_byte_seconds": 1707838530,
+  "net_rx_bytes": 0,
+  "net_tx_bytes": 0,
+  "running_ms": 14965,
+  "hibernated_ms": 0,
+  "unobserved_ms": 0,
+  "max_lost_ms": 5000,
+  "samples_accepted": 4
+}
+during hibernate (first hibernated observation):
+{
+  "updated_at_ms": 1798521033100,
+  "cpu_ns": 30000000,
+  "memory_byte_seconds": 1707838530,
+  "net_rx_bytes": 0,
+  "net_tx_bytes": 0,
+  "running_ms": 19974,
+  "hibernated_ms": 0,
+  "unobserved_ms": 0,
+  "max_lost_ms": 5000,
+  "samples_accepted": 5
+}
+during hibernate (>10 s later, still hibernated):
+{
+  "updated_at_ms": 1798521043104,
+  "cpu_ns": 30000000,
+  "memory_byte_seconds": 1707838530,
+  "net_rx_bytes": 0,
+  "net_tx_bytes": 0,
+  "running_ms": 19974,
+  "hibernated_ms": 10004,
+  "unobserved_ms": 0,
+  "max_lost_ms": 5000,
+  "samples_accepted": 7
+}
+after wake (first running observation):
+{
+  "updated_at_ms": 1798521048114,
+  "cpu_ns": 220000000,
+  "memory_byte_seconds": 1707838530,
+  "net_rx_bytes": 0,
+  "net_tx_bytes": 0,
+  "running_ms": 19974,
+  "hibernated_ms": 15014,
+  "unobserved_ms": 0,
+  "max_lost_ms": 5000,
+  "samples_accepted": 8
+}
+after wake (+8 s running):
+{
+  "updated_at_ms": 1798521053119,
+  "cpu_ns": 230000000,
+  "memory_byte_seconds": 1770597969,
+  "net_rx_bytes": 0,
+  "net_tx_bytes": 0,
+  "running_ms": 24979,
+  "hibernated_ms": 15014,
+  "unobserved_ms": 0,
+  "max_lost_ms": 5000,
+  "samples_accepted": 9
+}
+
+=== state events / ledger checks ===
+state_events==samples: 54 == 54
+state_events by state: [('hibernated', 30), ('running', 24)]
+losses by reason (reason, count, max_bound_ms): [('hibernate_gap', 20, 5000), ('lost_agent_state', 4, 5000), ('state_transition_latency', 20, 5000)]
+anomalies by kind: [('generation_changed', 20)]
+max single-sample delta: cpu_ns=190000000 net_rx_bytes=0 net_tx_bytes=0
+transition poll latencies: {"hibernate_poll_latency_ms": {"min": 1672, "avg": 1932.7, "max": 4043}, "wake_poll_latency_ms": {"min": 4736, "avg": 4760.8, "max": 4783}, "hibernate_cmd_ms": {"min": 243, "avg": 318.6, "max": 812}, "wake_cmd_ms": {"min": 182, "avg": 202.6, "max": 235}}
+PRAGMA integrity_check: ok
+final M1 usage:
+{
+  "updated_at_ms": 1798521278376,
+  "cpu_ns": 1500000000,
+  "memory_byte_seconds": 2321944127,
+  "net_rx_bytes": 0,
+  "net_tx_bytes": 0,
+  "running_ms": 115122,
+  "hibernated_ms": 150128,
+  "unobserved_ms": 0,
+  "max_lost_ms": 5000,
+  "samples_accepted": 54
+}
+
+ALL 10 HIBERNATE/WAKE ROUNDS PASSED
+summary written: /home/ubuntu/vm-run/live-c5/live-c5-summary.json
+
+=== graceful agent stop, replay 5 samples x5 on deduped collector ===
+stored samples replayed: 5 x5 = 25 deliveries
+replay statuses: {'duplicate': 25}
+usage unchanged after replay: True
+state_events unchanged: 54 -> 54
+state fields before/after: running=115122/115122 hibernated=150128/150128 unobserved=0/0
+REPLAY DEDUPE + STATE IDEMPOTENCE PASSED
+
+=== stop collector ===
+
+=== final sqlite integrity_check after stop ===
+PRAGMA integrity_check: ok
+counts: {'samples': 162, 'state_events': 162, 'losses': 52, 'anomalies': 20}
+=== agent log tail ===
+agent: tick epoch=1798521012977 machines=3 spare=[1218, 14568] unmapped_pids=[] unmapped_taps=[]
+agent: tick epoch=1798521012977 machines=3 spare=[1218, 14568] unmapped_pids=[] unmapped_taps=[]
+agent: tick epoch=1798521012977 machines=3 spare=[1218, 14568] unmapped_pids=[] unmapped_taps=[]
+agent: tick epoch=1798521012977 machines=3 spare=[1218, 14715] unmapped_pids=[] unmapped_taps=[]
+agent: tick epoch=1798521012977 machines=3 spare=[1218, 14715] unmapped_pids=[] unmapped_taps=[]
+=== C5 live script finished: 2026-12-29 05:14:43 UTC ===

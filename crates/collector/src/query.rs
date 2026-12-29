@@ -2,10 +2,12 @@
 //!
 //! Totals are always sums of the append-only `deltas` ledger so they can never
 //! decrease and can be recomputed from stored samples. State interval fields
-//! are filled by the C5 state tracker; until then they report zero rather
-//! than inventing time.
+//! come from the C5 state tracker folding `state_events` over the same range;
+//! `running_ms + hibernated_ms + unobserved_ms` equals the observed wall time
+//! clipped to that range.
 
 use anyhow::{Context, Result};
+use meter_core::StateFoldConfig;
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 
@@ -40,6 +42,7 @@ pub fn usage(
     machine_id: &str,
     from_ms: Option<i64>,
     to_ms: Option<i64>,
+    state_fold: StateFoldConfig,
 ) -> Result<Option<UsageResponse>> {
     let exists: bool = conn
         .query_row(
@@ -106,11 +109,13 @@ pub fn usage(
         )
         .context("reading max_lost_ms")?;
 
-    // C5 fills state intervals from the state_events tracker. Zero here means
-    // no state time has been claimed, not that the machine ran for zero ms.
-    let running_ms = 0u64;
-    let hibernated_ms = 0u64;
-    let unobserved_ms = 0u64;
+    // C5: fold state observations clipped to the same [from, to] window.
+    // Coverage starts at the first observation and ends at the last one; no
+    // state time is invented before/after observations or across long gaps.
+    let state_intervals = crate::state::intervals(conn, machine_id, from_ms, to_ms, state_fold)?;
+    let running_ms = state_intervals.running_ms;
+    let hibernated_ms = state_intervals.hibernated_ms;
+    let unobserved_ms = state_intervals.unobserved_ms;
 
     let memory_byte_seconds = non_negative(mem_byte_ms) / 1_000;
 

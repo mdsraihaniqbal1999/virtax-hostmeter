@@ -942,16 +942,16 @@ Curl the API directly to check contract:
 
 ## 7. C5 — State tracker (30 Dec morning; Gate G5)
 
-**Decision to lock in:** choose one source of truth and document it in `docs/day1-findings.md` and README §3/§8: either agent forwards SDK phase events (or per-tick state) in samples, or collector consumes the event stream. Plan permits either; prefer whatever G2 proved reliable. Keep the fallback (1 s phase polling via SDK in/around agent) and record actual transition error.
+**Decision locked in (implemented):** one source of truth — the per-tick `state` field carried by every agent sample, from `vx machine list --json` phase polling at the agent sample tick (default 5 s). No separate 1 s poller or SDK event-stream consumer was added. Every accepted sample records one `state_events` row; queries fold them with gap guards. Live C5 measurement (10 hibernate/wake rounds, default 5 s tick): hibernate poll latency 1,672–4,043 ms, wake poll latency 4,736–4,783 ms from command completion to first observation; conservation exact at every snapshot. Evidence: `docs/day2/c5-live.txt`.
 
 **Files to create/complete:**
 
 | File | Responsibility |
 |---|---|
-| `crates/collector/src/state.rs` | store `state_events` with stable id (e.g. hash of machine+state+transition bucket); dedupe duplicates; fold events into `running` / `hibernated` / `unobserved` intervals; reject impossible transitions with anomaly log |
+| `crates/collector/src/state.rs` | done: stores one `state_events` row per accepted sample with deterministic event id; dedupes replays; rejects same-timestamp conflicting states with `state_conflict` anomaly; logs bounded `state_transition_latency` loss rows; folds `running` / `hibernated` / `unobserved` intervals (fold helper in `meter-core`); state-aware memory integration skips hibernate/unknown transitions with bounded `hibernate_gap`/`memory_gap` rows |
 | `crates/collector/src/query.rs` | include `running_ms`, `hibernated_ms`, `unobserved_ms`; sum must equal covered wall time for the query range |
 | adapter / agent changes | forward state transitions (with timestamp) or state per sample; handle hibernate where VMM/tap vanish and reappear with new gens (no "reset from zero" mega-delta; new gen starts at its own first reading) |
-| tests | fold fixtures: run→hibernate→run, rapid double transition within 1s, duplicates, out-of-order, missing events → `unobserved`; P5 conservation |
+| tests | done: `core/src/state.rs` + `collector/tests/state_flow.rs` fold fixtures (run→hibernate→run, rapid double transition within 1 s, duplicates, dedupe-off replay, out-of-order, missing events → `unobserved`, conflicting state anomaly, hibernate/wake new generations, randomized conservation); P5 conservation |
 
 **Run the scripted hibernate/wake scenario** (M1; 10 rounds, sleeps visible):
 
@@ -976,10 +976,10 @@ Sample `usage` (from server) before hibernate, during (after >10s), and after wa
 
 **GATE G5:**
 
-- [ ] All state fold unit tests pass; P5 conservation exact.
-- [ ] 10-round hibernate/wake scenario passes criteria above; state timing within measured event/poll latency (record it).
-- [ ] Rapid transition case either represented correctly or shows as `unobserved`, never fabricated time / overlapping intervals.
-- [ ] Commit made (`C5: state interval tracker`).
+- [x] All state fold unit tests pass; P5 conservation exact.
+- [x] 10-round hibernate/wake scenario passes criteria above; state timing within measured event/poll latency (record it). Result: `docs/day2/c5-live.txt`; hibernate poll 1,672–4,043 ms, wake poll 4,736–4,783 ms; conservation exact; counters/memory flat while hibernated.
+- [x] Rapid transition case either represented correctly or shows as `unobserved`, never fabricated time / overlapping intervals (rapid 250 ms toggle test + randomized conservation).
+- [x] Commit made (`C5: state interval tracker`).
 
 ---
 
@@ -1196,7 +1196,7 @@ From `plan.md`; apply early, not at 23:59:
 2. **Cut measured memory first:** report allocated/configured memory clearly labelled instead of VMM PSS if PSS semantics don't hold up; keep CPU, net, state time, dedupe.
 3. **Drop disk I/O and live move** (both are stretch anyway; do not start them before G7).
 4. **Reduce torture depth** from 50 to as many cycles as still exercise every action (hibernate, wake, fork, agent kill, collector restart, duplicate replay) — keep seed and report; don't fake pass.
-5. **Simplify state source:** if event stream is flaky, use 1 s SDK phase polling as primary and publish latency; record unobserved gaps instead of guessing.
+5. **Simplify state source:** per-sample phase polling at the agent sample tick (default 5 s) is the implemented source from C5; do not spend time on the SDK event stream — publish measured poll latency and record unobserved gaps instead of guessing.
 6. **If server problems burn the day:** fix the server first (G0 is binary); a broken host means no real proof. Consider a second provider instance if nested virt/KVM is blocked.
 
 **Emergency diagnostics:**

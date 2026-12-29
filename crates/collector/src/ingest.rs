@@ -173,6 +173,11 @@ pub fn ingest_sample(
     )
     .context("inserting sample row")?;
 
+    // C5: every accepted sample is one state observation. This is inside the
+    // same transaction, so a failed sample rolls back its state event (and
+    // vice versa).
+    crate::state::record_sample_state(&tx, sample, opts.sample_interval_ms)?;
+
     type MachineStateRow = (Option<i64>, Option<String>, Option<i64>, Option<i64>, i64);
     let state_row: Option<MachineStateRow> = tx
         .query_row(
@@ -191,7 +196,7 @@ pub fn ingest_sample(
         )
         .optional()
         .context("loading machine state")?;
-    let (last_ts_ms, _last_state, prev_mem_mono, prev_mem_bytes, accepted_before) =
+    let (last_ts_ms, last_state, prev_mem_mono, prev_mem_bytes, accepted_before) =
         state_row.unwrap_or((None, None, None, None, 0));
 
     let unobserved_window_ms = match last_ts_ms {
@@ -310,23 +315,59 @@ pub fn ingest_sample(
         .iter()
         .filter(|reading| reading.kind == SourceKind::Mem)
         .fold(0u64, |acc, reading| acc.saturating_add(reading.value));
+    let previous_state = last_state.as_deref().map(|text| match text {
+        "running" => RunState::Running,
+        "hibernated" => RunState::Hibernated,
+        _ => RunState::Unknown,
+    });
     if !sample.state_lost {
         if let (Some(prev_mono), Some(prev_bytes)) = (prev_mem_mono, prev_mem_bytes) {
             let prev_mono = u64::try_from(prev_mono).unwrap_or(0);
             let prev_bytes = u64::try_from(prev_bytes).unwrap_or(0);
-            let integrated = integrate_memory(
-                (prev_mono, prev_bytes),
-                (sample.mono_ns, mem_total),
-                opts.max_gap_ns,
-            );
-            deltas.memory_byte_ns = integrated.byte_ns.0;
-            deltas.unobserved_ns = u128::from(integrated.unobserved_ns);
-            if integrated.unobserved_ns > 0 {
-                let note = LossNote::memory_gap(
+            if previous_state == Some(RunState::Running) && sample.state == RunState::Running {
+                let integrated = integrate_memory(
+                    (prev_mono, prev_bytes),
+                    (sample.mono_ns, mem_total),
+                    opts.max_gap_ns,
+                );
+                deltas.memory_byte_ns = integrated.byte_ns.0;
+                deltas.unobserved_ns = u128::from(integrated.unobserved_ns);
+                if integrated.unobserved_ns > 0 {
+                    let note = LossNote::memory_gap(
+                        sample.machine_id.clone(),
+                        sample.ts_ms,
+                        integrated.unobserved_ns,
+                        "memory gap exceeded max_gap; remainder left unobserved",
+                    );
+                    insert_loss(&tx, &note)?;
+                }
+            } else if previous_state != Some(sample.state)
+                && (previous_state == Some(RunState::Running) || sample.state == RunState::Running)
+            {
+                // Hibernated machines have no resident VMM memory, and an
+                // unknown state is not a running VMM. Never let the trapezoid
+                // invent memory across a state transition; record the bounded
+                // transition gap instead.
+                let bound_ms = unobserved_window_ms.min(opts.sample_interval_ms);
+                let reason = if previous_state == Some(RunState::Hibernated)
+                    || sample.state == RunState::Hibernated
+                {
+                    LossReason::HibernateGap
+                } else {
+                    LossReason::MemoryGap
+                };
+                let from = previous_state.map_or("none", RunState::as_str);
+                let note = LossNote::new(
                     sample.machine_id.clone(),
+                    reason,
                     sample.ts_ms,
-                    integrated.unobserved_ns,
-                    "memory gap exceeded max_gap; remainder left unobserved",
+                    bound_ms,
+                    format!(
+                        "memory not integrated across {} -> {} state transition; \
+                         up to {bound_ms} ms of memory integral left unobserved",
+                        from,
+                        sample.state.as_str()
+                    ),
                 );
                 insert_loss(&tx, &note)?;
             }
@@ -380,7 +421,7 @@ pub fn ingest_sample(
     })
 }
 
-fn insert_loss(tx: &Transaction<'_>, note: &LossNote) -> Result<()> {
+pub(crate) fn insert_loss(tx: &Transaction<'_>, note: &LossNote) -> Result<()> {
     tx.execute(
         "INSERT INTO losses (machine_id, reason, at_ms, max_lost_ms, detail)
          VALUES (?1, ?2, ?3, ?4, ?5)",

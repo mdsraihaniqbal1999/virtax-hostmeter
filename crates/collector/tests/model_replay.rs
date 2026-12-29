@@ -6,7 +6,8 @@
 use anyhow::Result;
 use meter_collector::{Collector, CollectorConfig};
 use meter_core::{
-    AgentId, ApplyOutcome, Epoch, Ledger, MachineId, RunState, Sample, Seq, SourceReading,
+    fold_state_window, AgentId, ApplyOutcome, Epoch, Ledger, MachineId, RunState, Sample, Seq,
+    SourceReading, StateEvent, StateFoldConfig,
 };
 use rusqlite::Connection;
 
@@ -123,7 +124,10 @@ fn randomized_delivery_stream_matches_core_ledger() -> Result<()> {
     let mut ts_ms: i64 = 1_000;
     let mut expected_losses = 0usize;
     let mut expected_anomalies = 0usize;
+    let mut expected_transitions = 0usize;
     let mut total_accepted = 0u64;
+    let mut last_state: [Option<RunState>; 2] = [None, None];
+    let mut model_state_events: [Vec<StateEvent>; 2] = [Vec::new(), Vec::new()];
 
     for _ in 0..400 {
         // Wall/monotonic clock always advances; occasional gap > max_gap.
@@ -220,6 +224,15 @@ fn randomized_delivery_stream_matches_core_ledger() -> Result<()> {
                 expected_losses += low_baselines.len();
                 expected_anomalies += anomalies.len();
                 total_accepted += 1;
+                if last_state[m].is_some_and(|prev| prev != sample.state) {
+                    expected_transitions += 1;
+                }
+                last_state[m] = Some(sample.state);
+                model_state_events[m].push(StateEvent::new(
+                    MachineId::from(machine),
+                    sample.state,
+                    sample.ts_ms,
+                ));
             }
             ApplyOutcome::Duplicate => {
                 assert_eq!(actual.status.as_str(), "duplicate", "sample {sample:?}");
@@ -258,16 +271,48 @@ fn randomized_delivery_stream_matches_core_ledger() -> Result<()> {
             "{machine} samples"
         );
         assert_eq!(usage.updated_at_ms, ledger.last_ts_ms(&machine_id).unwrap());
-        let _ = m;
+        let folded = fold_state_window(
+            &model_state_events[m],
+            None,
+            None,
+            StateFoldConfig::default(),
+        );
+        assert_eq!(usage.running_ms, folded.running_ms, "{machine} running_ms");
+        assert_eq!(
+            usage.hibernated_ms, folded.hibernated_ms,
+            "{machine} hibernated_ms"
+        );
+        assert_eq!(
+            usage.unobserved_ms, folded.unobserved_ms,
+            "{machine} unobserved_ms"
+        );
+        assert_eq!(
+            usage.running_ms + usage.hibernated_ms + usage.unobserved_ms,
+            folded.covered_ms(),
+            "{machine} state conservation"
+        );
     }
 
     let conn = Connection::open(&db_path)?;
     let sample_rows: i64 = conn.query_row("SELECT COUNT(*) FROM samples", [], |r| r.get(0))?;
-    let loss_rows: i64 = conn.query_row("SELECT COUNT(*) FROM losses", [], |r| r.get(0))?;
+    let loss_rows: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM losses WHERE reason != 'state_transition_latency'",
+        [],
+        |r| r.get(0),
+    )?;
+    let transition_rows: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM losses WHERE reason = 'state_transition_latency'",
+        [],
+        |r| r.get(0),
+    )?;
     let anomaly_rows: i64 = conn.query_row("SELECT COUNT(*) FROM anomalies", [], |r| r.get(0))?;
+    let state_event_rows: i64 =
+        conn.query_row("SELECT COUNT(*) FROM state_events", [], |r| r.get(0))?;
     assert_eq!(sample_rows as u64, total_accepted);
     assert_eq!(loss_rows as usize, expected_losses);
+    assert_eq!(transition_rows as usize, expected_transitions);
     assert_eq!(anomaly_rows as usize, expected_anomalies);
+    assert_eq!(state_event_rows as u64, total_accepted);
     assert!(total_accepted > 100, "stream should exercise many accepts");
     assert!(expected_losses > 0, "stream should exercise loss notes");
     assert!(expected_anomalies > 0, "stream should exercise anomalies");

@@ -13,7 +13,8 @@ pub enum LossEvent {
     AgentStateLost,
     /// Collector down while the spool retains samples: nothing is lost.
     CollectorDownWithSpool,
-    /// State transition timing: up to one second with the fallback poller.
+    /// State transition timing: up to one poll/sample interval (the state
+    /// observation cadence).
     StateTransitionLatency,
 }
 
@@ -28,7 +29,7 @@ pub const fn max_lost_ms(event: LossEvent, interval_ms: u64) -> u64 {
             interval_ms
         }
         LossEvent::CollectorDownWithSpool => 0,
-        LossEvent::StateTransitionLatency => 1_000,
+        LossEvent::StateTransitionLatency => interval_ms,
     }
 }
 
@@ -108,7 +109,7 @@ mod tests {
         assert_eq!(max_lost_ms(LossEvent::HibernateGap, 5_000), 5_000);
         assert_eq!(max_lost_ms(LossEvent::AgentStateLost, 5_000), 5_000);
         assert_eq!(max_lost_ms(LossEvent::CollectorDownWithSpool, 5_000), 0);
-        assert_eq!(max_lost_ms(LossEvent::StateTransitionLatency, 5_000), 1_000);
+        assert_eq!(max_lost_ms(LossEvent::StateTransitionLatency, 5_000), 5_000);
     }
 
     #[test]

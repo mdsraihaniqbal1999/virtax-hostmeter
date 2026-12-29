@@ -22,7 +22,7 @@ pub use ledger::{
 };
 pub use loss::{agent_state_lost_max_ms, ceil_div_ms, max_lost_ms, LossEvent};
 pub use memory::{integrate_memory, MemoryIntegration};
-pub use state::{fold_state, StateEvent, StateIntervals};
+pub use state::{fold_state, fold_state_window, StateEvent, StateFoldConfig, StateIntervals};
 pub use types::{
     AgentId, Anomaly, ByteMs, ByteNs, Bytes, CpuNs, Delta, Deltas, Epoch, LossNote, LossReason,
     MachineId, RunState, Sample, Seq, SourceKind, SourceReading, NET_RX_PREFIX, NET_TX_PREFIX,

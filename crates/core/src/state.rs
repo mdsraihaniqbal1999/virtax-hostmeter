@@ -91,6 +91,135 @@ pub fn fold_state(events: &[StateEvent]) -> StateIntervals {
     intervals
 }
 
+/// Configuration for gap-aware state folding.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StateFoldConfig {
+    /// Nominal observation cadence (the agent sample interval).
+    pub sample_interval_ms: u64,
+    /// Largest observation gap that is still treated as continuous coverage.
+    pub max_gap_ms: u64,
+}
+
+impl Default for StateFoldConfig {
+    fn default() -> Self {
+        Self {
+            sample_interval_ms: 5_000,
+            max_gap_ms: 15_000,
+        }
+    }
+}
+
+fn add_clipped(
+    intervals: &mut StateIntervals,
+    seg_start: i64,
+    seg_end: i64,
+    state: RunState,
+    window_start: i64,
+    window_end: i64,
+) {
+    let start = seg_start.max(window_start);
+    let end = seg_end.min(window_end);
+    if end <= start {
+        return;
+    }
+    let span = u64::try_from(i128::from(end) - i128::from(start)).unwrap_or(u64::MAX);
+    match state {
+        RunState::Running => intervals.running_ms = intervals.running_ms.saturating_add(span),
+        RunState::Hibernated => {
+            intervals.hibernated_ms = intervals.hibernated_ms.saturating_add(span)
+        }
+        RunState::Unknown => intervals.unobserved_ms = intervals.unobserved_ms.saturating_add(span),
+    }
+}
+
+/// Fold state observations over a requested window, refusing to extrapolate
+/// through long observation gaps.
+///
+/// Consecutive observations at `a` and `b` normally attribute `[a, b)` to the
+/// state observed at `a` (the step-function convention of polling). If
+/// `b - a` exceeds `config.max_gap_ms`, only the first `config.sample_interval_ms`
+/// is attributed to that state and the remaining gap is `unobserved_ms`.
+/// That keeps a blind spot (agent crash, collector outage) from being
+/// fabricated as running time.
+///
+/// Coverage is clipped to `[from_ms, to_ms]` intersected with the observed
+/// span `[first_event.ts, last_event.ts]`. Time after the last observation is
+/// never extrapolated. The returned `start_ms`/`end_ms` are the clipped
+/// coverage bounds, and `running_ms + hibernated_ms + unobserved_ms` equals
+/// `end_ms - start_ms` exactly whenever the window intersects coverage.
+pub fn fold_state_window(
+    events: &[StateEvent],
+    from_ms: Option<i64>,
+    to_ms: Option<i64>,
+    config: StateFoldConfig,
+) -> StateIntervals {
+    if events.is_empty() {
+        return StateIntervals::default();
+    }
+
+    let mut sorted: Vec<&StateEvent> = events.iter().collect();
+    sorted.sort_by_key(|event| event.ts_ms);
+    let mut timeline: Vec<(i64, RunState)> = Vec::new();
+    for event in sorted {
+        match timeline.last_mut() {
+            Some((ts, state)) if *ts == event.ts_ms => *state = event.state,
+            _ => timeline.push((event.ts_ms, event.state)),
+        }
+    }
+
+    let coverage_start = timeline[0].0;
+    let coverage_end = timeline[timeline.len() - 1].0;
+    let window_start = from_ms.map_or(coverage_start, |from| from.max(coverage_start));
+    let window_end = to_ms.map_or(coverage_end, |to| to.min(coverage_end));
+    if window_end < window_start {
+        return StateIntervals::default();
+    }
+
+    let mut intervals = StateIntervals {
+        start_ms: Some(window_start),
+        end_ms: Some(window_end),
+        ..StateIntervals::default()
+    };
+
+    for pair in timeline.windows(2) {
+        let (start_ts, prev_state) = pair[0];
+        let (end_ts, _next_state) = pair[1];
+        let gap = u64::try_from(i128::from(end_ts) - i128::from(start_ts)).unwrap_or(u64::MAX);
+        if gap <= config.max_gap_ms {
+            add_clipped(
+                &mut intervals,
+                start_ts,
+                end_ts,
+                prev_state,
+                window_start,
+                window_end,
+            );
+        } else {
+            let attributed = gap.min(config.sample_interval_ms).min(config.max_gap_ms);
+            let split =
+                i64::try_from(i128::from(start_ts) + i128::from(attributed)).unwrap_or(end_ts);
+            add_clipped(
+                &mut intervals,
+                start_ts,
+                split,
+                prev_state,
+                window_start,
+                window_end,
+            );
+            add_clipped(
+                &mut intervals,
+                split,
+                end_ts,
+                RunState::Unknown,
+                window_start,
+                window_end,
+            );
+        }
+    }
+
+    intervals
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -197,5 +326,97 @@ mod tests {
         assert_eq!(r.running_ms, 1000);
         assert_eq!(r.hibernated_ms, 2000);
         assert_eq!(r.unobserved_ms, 0);
+    }
+
+    fn window_ev(events: &[(i64, RunState)], from: Option<i64>, to: Option<i64>) -> StateIntervals {
+        let events: Vec<StateEvent> = events.iter().map(|(ts, state)| ev(*state, *ts)).collect();
+        fold_state_window(
+            &events,
+            from,
+            to,
+            StateFoldConfig {
+                sample_interval_ms: 5_000,
+                max_gap_ms: 15_000,
+            },
+        )
+    }
+
+    #[test]
+    fn window_clips_to_range_and_boundary_state() {
+        let events = [
+            (0, RunState::Running),
+            (10_000, RunState::Hibernated),
+            (20_000, RunState::Running),
+        ];
+        let r = window_ev(&events, Some(5_000), Some(15_000));
+        assert_eq!(r.start_ms, Some(5_000));
+        assert_eq!(r.end_ms, Some(15_000));
+        assert_eq!(r.running_ms, 5_000);
+        assert_eq!(r.hibernated_ms, 5_000);
+        assert_eq!(r.unobserved_ms, 0);
+        assert_eq!(r.covered_ms(), 10_000);
+
+        let full = window_ev(&events, None, None);
+        assert_eq!(full.running_ms, 10_000);
+        assert_eq!(full.hibernated_ms, 10_000);
+        assert_eq!(full.covered_ms(), 20_000);
+
+        let zero = window_ev(&events, Some(10_000), Some(10_000));
+        assert_eq!(zero.start_ms, Some(10_000));
+        assert_eq!(zero.end_ms, Some(10_000));
+        assert_eq!(zero.covered_ms(), 0);
+
+        let empty = window_ev(&events, Some(30_000), Some(40_000));
+        assert_eq!(empty, StateIntervals::default());
+    }
+
+    #[test]
+    fn long_gap_becomes_unobserved_after_one_interval() {
+        let events = [(0, RunState::Running), (20_000, RunState::Running)];
+        let r = window_ev(&events, None, None);
+        assert_eq!(r.running_ms, 5_000);
+        assert_eq!(r.unobserved_ms, 15_000);
+        assert_eq!(r.hibernated_ms, 0);
+        assert_eq!(r.covered_ms(), 20_000);
+        assert_eq!(r.end_ms.unwrap() - r.start_ms.unwrap(), 20_000);
+    }
+
+    #[test]
+    fn gap_equal_to_max_is_fully_integrated() {
+        let events = [(0, RunState::Running), (15_000, RunState::Hibernated)];
+        let r = window_ev(&events, None, None);
+        assert_eq!(r.running_ms, 15_000);
+        assert_eq!(r.unobserved_ms, 0);
+        assert_eq!(r.covered_ms(), 15_000);
+    }
+
+    #[test]
+    fn rapid_toggle_is_represented_without_overlap() {
+        let events = [
+            (0, RunState::Running),
+            (250, RunState::Hibernated),
+            (1_000, RunState::Running),
+        ];
+        let r = window_ev(&events, None, None);
+        assert_eq!(r.running_ms, 250);
+        assert_eq!(r.hibernated_ms, 750);
+        assert_eq!(r.unobserved_ms, 0);
+        assert_eq!(r.covered_ms(), 1_000);
+    }
+
+    #[test]
+    fn gap_window_clipping_conserves_time() {
+        let events = [
+            (0, RunState::Running),
+            (20_000, RunState::Hibernated),
+            (30_000, RunState::Running),
+        ];
+        let r = window_ev(&events, Some(3_000), Some(25_000));
+        assert_eq!(r.start_ms, Some(3_000));
+        assert_eq!(r.end_ms, Some(25_000));
+        assert_eq!(r.running_ms, 2_000);
+        assert_eq!(r.unobserved_ms, 15_000);
+        assert_eq!(r.hibernated_ms, 5_000);
+        assert_eq!(r.covered_ms(), 22_000);
     }
 }

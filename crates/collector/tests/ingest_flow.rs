@@ -319,6 +319,9 @@ fn sqlite_ingest_matches_core_ledger_across_scripted_stream() -> Result<()> {
         // seq gap 3: bounded by 1 missing sample * 5000 ms.
         ("spool_overflow", 5_000i64),
     ];
+    // The final epoch starts in the Hibernated state (previous sample was
+    // Running), so C5 logs one bounded transition-latency loss row.
+    expected_losses.push(("state_transition_latency", 5_000));
     let mut expected_anomalies: Vec<&str> = Vec::new();
     let mut accepted = 0u64;
 
@@ -405,6 +408,20 @@ fn sqlite_ingest_matches_core_ledger_across_scripted_stream() -> Result<()> {
     assert_eq!(loss_count(&conn, "lost_agent_state"), 4);
     assert_eq!(loss_count(&conn, "memory_gap"), 1);
     assert_eq!(loss_count(&conn, "spool_overflow"), 1);
+    assert_eq!(loss_count(&conn, "state_transition_latency"), 1);
+
+    // C5 state tracker: observations at 1, 6, 11, 16, 21, 26, 31, 51, 56 s.
+    // The 31 s -> 51 s gap is 20 s > 15 s max gap: one 5 s interval is kept
+    // as Running and the remaining 15 s is Unobserved; the final 5 s interval
+    // from 51 s -> 56 s is Running (the Hibernated observation at 56 s has
+    // zero duration yet). Sum = 56_000 - 1_000 exactly.
+    assert_eq!(usage.running_ms, 55_000 - 15_000);
+    assert_eq!(usage.hibernated_ms, 0);
+    assert_eq!(usage.unobserved_ms, 15_000);
+    assert_eq!(
+        usage.running_ms + usage.hibernated_ms + usage.unobserved_ms,
+        55_000
+    );
 
     // Anomalies: new generation cpu + rx + tx (the generation change on each
     // source), counter backwards cpu + rx, counter rose while hibernated for
@@ -465,6 +482,7 @@ fn failed_ingest_rolls_back_every_table() -> Result<()> {
         "baselines",
         "deltas",
         "machine_state",
+        "state_events",
         "losses",
         "anomalies",
     ] {

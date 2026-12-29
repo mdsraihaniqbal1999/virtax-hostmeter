@@ -155,8 +155,9 @@ fn http_api_contract_auth_ingest_query_range_and_errors() -> Result<()> {
     // Gap seq 1 is bounded at one interval (5000 ms); lost-state notes are
     // bounded at one interval too (not larger here).
     assert_eq!(usage.max_lost_ms, 5_000);
-    // State interval columns are reserved for C5 and claim nothing yet.
-    assert_eq!(usage.running_ms, 0);
+    // C5: two running observations at 1_000 and 6_000 cover 5_000 ms of
+    // running time (step function between observations), with no overlap.
+    assert_eq!(usage.running_ms, 5_000);
     assert_eq!(usage.hibernated_ms, 0);
     assert_eq!(usage.unobserved_ms, 0);
 
@@ -174,6 +175,10 @@ fn http_api_contract_auth_ingest_query_range_and_errors() -> Result<()> {
     );
     assert_eq!(ranged.samples_accepted, 1);
     assert_eq!(ranged.updated_at_ms, 1_000);
+    // A single state observation inside the window covers zero duration.
+    assert_eq!(ranged.running_ms, 0);
+    assert_eq!(ranged.hibernated_ms, 0);
+    assert_eq!(ranged.unobserved_ms, 0);
 
     // Empty range returns the machine with zero totals, not 404.
     let empty: UsageResponse = parse_json(get(

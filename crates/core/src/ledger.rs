@@ -11,7 +11,8 @@ use crate::dedupe::{decide, DedupeDecision};
 use crate::delta::{classify, DeltaRule, StoredBaseline};
 use crate::memory::integrate_memory;
 use crate::types::{
-    AgentId, Anomaly, Deltas, Epoch, LossNote, MachineId, RunState, Sample, Seq, SourceKind,
+    AgentId, Anomaly, Deltas, Epoch, LossNote, LossReason, MachineId, RunState, Sample, Seq,
+    SourceKind,
 };
 
 /// Defaults from README §4: 5 s samples, 15 s maximum integrated memory gap.
@@ -210,21 +211,53 @@ impl Ledger {
             .iter()
             .filter(|reading| reading.kind == SourceKind::Mem)
             .fold(0u64, |acc, reading| acc.saturating_add(reading.value));
+        let previous_state = machine.last_state;
         if !sample.state_lost {
             if let Some((prev_mono, prev_bytes)) = machine.prev_memory {
-                let integrated = integrate_memory(
-                    (prev_mono, prev_bytes),
-                    (sample.mono_ns, mem_total),
-                    config.max_gap_ns,
-                );
-                deltas.memory_byte_ns = integrated.byte_ns.0;
-                deltas.unobserved_ns = u128::from(integrated.unobserved_ns);
-                if integrated.unobserved_ns > 0 {
-                    low_baselines.push(LossNote::memory_gap(
+                if previous_state == Some(RunState::Running) && sample.state == RunState::Running {
+                    let integrated = integrate_memory(
+                        (prev_mono, prev_bytes),
+                        (sample.mono_ns, mem_total),
+                        config.max_gap_ns,
+                    );
+                    deltas.memory_byte_ns = integrated.byte_ns.0;
+                    deltas.unobserved_ns = u128::from(integrated.unobserved_ns);
+                    if integrated.unobserved_ns > 0 {
+                        low_baselines.push(LossNote::memory_gap(
+                            sample.machine_id.clone(),
+                            sample.ts_ms,
+                            integrated.unobserved_ns,
+                            "memory gap exceeded max_gap; remainder left unobserved",
+                        ));
+                    }
+                } else if previous_state != Some(sample.state)
+                    && (previous_state == Some(RunState::Running)
+                        || sample.state == RunState::Running)
+                {
+                    // A hibernated machine has no resident VMM memory. Do not
+                    // let the trapezoid run through hibernate/wake or through
+                    // an unknown/unobserved state change: leave the transition
+                    // interval unobserved and record a bounded loss row.
+                    let bound_ms = unobserved_window_ms.min(config.sample_interval_ms);
+                    let reason = if previous_state == Some(RunState::Hibernated)
+                        || sample.state == RunState::Hibernated
+                    {
+                        LossReason::HibernateGap
+                    } else {
+                        LossReason::MemoryGap
+                    };
+                    let from = previous_state.map_or("none", RunState::as_str);
+                    low_baselines.push(LossNote::new(
                         sample.machine_id.clone(),
+                        reason,
                         sample.ts_ms,
-                        integrated.unobserved_ns,
-                        "memory gap exceeded max_gap; remainder left unobserved",
+                        bound_ms,
+                        format!(
+                            "memory not integrated across {} -> {} state transition; \
+                             up to {bound_ms} ms of memory integral left unobserved",
+                            from,
+                            sample.state.as_str()
+                        ),
                     ));
                 }
             }
@@ -527,6 +560,89 @@ mod tests {
         assert_eq!(low_baselines.len(), 1);
         assert_eq!(low_baselines[0].reason, crate::types::LossReason::MemoryGap);
         assert_eq!(low_baselines[0].max_lost_ms, 10_000);
+    }
+
+    #[test]
+    fn memory_not_integrated_across_hibernate_wake_and_logs_gaps() {
+        let mut ledger = Ledger::default();
+        let running = |seq, ts_ms, mono_ns, value| {
+            let mut s = sample(
+                seq,
+                ts_ms,
+                mono_ns,
+                vec![SourceReading::memory("vmm", "p1", value)],
+            );
+            s.state = RunState::Running;
+            s
+        };
+        assert!(matches!(
+            ledger.apply(&running(0, 0, 0, 100)),
+            ApplyOutcome::Accepted { .. }
+        ));
+        let ApplyOutcome::Accepted { deltas, .. } =
+            ledger.apply(&running(1, 5_000, 5_000_000_000, 100))
+        else {
+            panic!("expected accepted");
+        };
+        assert_eq!(deltas.memory_byte_ns, 100 * 5_000_000_000);
+
+        let mut hib = sample(2, 10_000, 10_000_000_000, Vec::new());
+        hib.state = RunState::Hibernated;
+        let ApplyOutcome::Accepted {
+            deltas,
+            low_baselines,
+            ..
+        } = ledger.apply(&hib)
+        else {
+            panic!("expected accepted");
+        };
+        assert_eq!(
+            deltas.memory_byte_ns, 0,
+            "memory must not run into hibernate"
+        );
+        assert_eq!(low_baselines.len(), 1);
+        assert_eq!(low_baselines[0].reason, LossReason::HibernateGap);
+        assert_eq!(low_baselines[0].max_lost_ms, 5_000);
+
+        hib.seq = Seq(3);
+        hib.ts_ms = 15_000;
+        hib.mono_ns = 15_000_000_000;
+        let ApplyOutcome::Accepted {
+            deltas,
+            low_baselines,
+            ..
+        } = ledger.apply(&hib)
+        else {
+            panic!("expected accepted");
+        };
+        assert_eq!(deltas.memory_byte_ns, 0);
+        assert!(
+            low_baselines.is_empty(),
+            "steady hibernation has no new transition loss"
+        );
+
+        let ApplyOutcome::Accepted {
+            deltas,
+            low_baselines,
+            ..
+        } = ledger.apply(&running(4, 20_000, 20_000_000_000, 100))
+        else {
+            panic!("expected accepted");
+        };
+        assert_eq!(deltas.memory_byte_ns, 0, "no trapezoid ramp on wake");
+        assert_eq!(low_baselines.len(), 1);
+        assert_eq!(low_baselines[0].reason, LossReason::HibernateGap);
+
+        let ApplyOutcome::Accepted {
+            deltas,
+            low_baselines,
+            ..
+        } = ledger.apply(&running(5, 25_000, 25_000_000_000, 100))
+        else {
+            panic!("expected accepted");
+        };
+        assert_eq!(deltas.memory_byte_ns, 100 * 5_000_000_000);
+        assert!(low_baselines.is_empty());
     }
 
     #[test]

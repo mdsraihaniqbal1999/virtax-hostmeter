@@ -2,12 +2,15 @@
 //!
 //! C4 provides the transactional ingest path, dedupe/stale handling, core
 //! delta/memory rules, bounded loss records, and the usage query API. C5 adds
-//! state-interval folding on top of the `state_events` table reserved here.
+//! state-interval folding on top of the `state_events` table: every accepted
+//! sample records a state observation and usage queries fold running,
+//! hibernated and unobserved time over the requested window.
 
 pub mod api;
 pub mod db;
 pub mod ingest;
 pub mod query;
+pub mod state;
 
 use std::fs;
 use std::net::{SocketAddr, TcpListener as StdTcpListener};
@@ -141,7 +144,11 @@ impl Collector {
             .db
             .lock()
             .map_err(|_| anyhow::anyhow!("collector database lock poisoned"))?;
-        query::usage(&conn, machine_id, from_ms, to_ms)
+        let state_fold = meter_core::StateFoldConfig {
+            sample_interval_ms: self.inner.options.sample_interval_ms,
+            max_gap_ms: state::state_gap_ms_from_ns(self.inner.options.max_gap_ns),
+        };
+        query::usage(&conn, machine_id, from_ms, to_ms, state_fold)
     }
 }
 
