@@ -64,6 +64,8 @@ Why this is different from other metering entries:
 
 ## 3. Architecture
 
+> Neat diagram-only version for slides/video: [`architecture_diagram.md`](./architecture_diagram.md).
+
 ```
 ┌───────────────────────────── worker (x86-64 Linux, KVM) ─────────────────────────────┐
 │                                                                                        │
