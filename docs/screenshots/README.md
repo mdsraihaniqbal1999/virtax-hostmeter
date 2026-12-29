@@ -29,7 +29,7 @@ Required screenshots captured so far are indexed below; only the hand-in confirm
 | [x] | [`13-c7-torture-pass.png`](./13-c7-torture-pass.png) | G7 | Seed-42 50-cycle torture PASS in 129.4 s, 14/14 checks: meter vs 200 ms reference CPU Δ0.49 s ≤ 4.208 s, RX/TX Δ0, memory 0.52% ≤ 2%, max loss 753 ms, 4 wake races resolved. Raw: `docs/results/run-42.md`, `run-42.json`, `ref-42.json`. |
 | [x] | [`14-c7-negctl-fail.png`](./14-c7-negctl-fail.png) | G7 | Dedupe-off negative control visibly **FAILS** by double count: 20 samples replayed 10× = 200 accepted; CPU +247.1 s, RX +373,580 B, TX +50,403,280 B, memory +1,103,782,362 B·s. Raw: `docs/results/negctl-42.md`, `negctl-42.json`. |
 | [x] | [`15-g8-clean-replay.png`](./15-g8-clean-replay.png) | G8 | `./scripts/quickstart.sh` from a clean server copy (`~/vm-replay`, no `target/`, `.git`, DB, run dir or `docs/results`): release build, disposable lab, usage before→after load CPU 50 ms→4.11 s, TX 70 B→8.42 MB, running 10.0 s→25.0 s, samples 3→6, `QUICKSTART PASS`, cleanup. Raw: `docs/results/quickstart-clean.log`. |
-| [x] | [`16-g8-repo-public.png`](./16-g8-repo-public.png) | G8 | Public GitHub repo page (Public badge, README headline/results, file tree, release with 2:54 video) captured from the live public repo. |
+| [x] | [`16-g8-repo-public.png`](./16-g8-repo-public.png) | G8 | Public GitHub repo page (Public badge, README headline/results, file tree, release with the 2:45 animated video) captured from the live public repo. |
 | [ ] | `17-g8-submission-confirmation.png` | G8 | Hand-in confirmation from `https://virtax.dev/hackathon/submit/` showing the entry is in. Personal email redacted/not shown. |
 
 ## Optional / recommended screenshots

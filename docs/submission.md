@@ -4,7 +4,7 @@
 
 - **Form:** <https://virtax.dev/hackathon/submit/> (note the trailing slash)
 - **Code (public repo):** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter>
-- **Video (2:54, ≤ 3 min):** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/download/demo-v1/virtax-meter-demo.mp4>
+- **Video (2:45, ≤ 3 min):** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/download/demo-v1/virtax-meter-demo.mp4>
 - **Video release page:** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/tag/demo-v1>
 - **Demo:** optional — not submitted; screenshots walkthrough PDF is in the repo:
   <https://github.com/mdsraihaniqbal1999/virtax-hostmeter/blob/main/docs/screenshots/virtax-meter-screenshots-walkthrough.pdf>
