@@ -87,6 +87,13 @@ Run while a 25 s CPU burn plus 20 × 200 KB paced network payloads were active (
 - **Wake race:** during wake, a new VMM PID/tap can be visible briefly before `vx machine list` reports `running`. The ledger counts the real counter rise and records `counter_rose_while_hibernated`; the torture check accepts it only when a `running` state event follows within the poll bound, and still fails on unexplained rises.
 - **Loss bounds depend on the configured interval:** the collector’s `--sample-interval-ms` and `--max-gap-ms` are passed by `scripts/torture.sh` to match the C7 250 ms agent tick (250 ms / 750 ms). With default 5 s settings, loss bounds are correspondingly up to 5 s.
 
+## Known proof scope and limits
+
+- **The measured C7 proof ran at a 250 ms agent tick / 750 ms `max_gap` (collector), against a 200 ms reference meter.** The default 5 s tick was validated separately by the 10-round C5 hibernate/wake run (`docs/day2/c5-live.txt`) and the C8 clean-replay smoke load, but the 50-cycle seed-42 torture was not repeated at 5 s, and no independent 1 GiB network transfer was run (the known payload test used 64 MiB).
+- **Long agent outages are recorded as lost, not recovered.** The C7 torture and known-load injected sub-second agent crashes (max loss row 541 ms known-load / 753 ms torture). After an unclean agent stop the collector rebaselines existing CPU/network counters to zero delta and records the full unobserved window in a `lost_agent_state` loss row (bound = interval + unobserved window); memory uses the `state_lost` trapezoid only for `Running → Running` gaps clamped at `max_gap`, and everything past `max_gap` is unobserved. A multi-minute outage was not part of the measured proof; the expected behavior is documented loss, not silent extrapolation.
+- **Memory across short `state_lost` gaps is an estimate.** The `Running → Running` gap integration was added after the first C7 implementation missed the pre-declared 2% memory tolerance; the change was disclosed before the final seed-42 run, and the result (0.52% error) is reported against the unchanged pre-declared threshold (`tolerances.md`).
+- **0.000% vs the reference is a consistency check, not independent truth for CPU/network.** Meter and reference both parse the same host `/proc/<pid>/stat` and tap sysfs counters, so their 0.000% difference proves the aggregation/dedupe pipeline is faithful; the independent guest `/proc/stat` CPU check (0.694%) and known 64 MiB payload (0.143% framing overhead) are the ground-truth cross-checks.
+
 ## Reproduce
 
 ```bash

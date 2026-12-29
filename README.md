@@ -2,8 +2,8 @@
 
 Host-side, per-machine usage metering for [virtax](https://virtax.dev).
 
-> **Status:** C0–C7 implemented and measured on the live virtax lab (29 Dec 2026 UTC); C8 packaging, clean replay, video and submission remain.
-> **Measured headline:** in the 50-cycle seed-42 torture run (4 agent kills, 9 collector restarts, 8 hibernate/wake transitions, 2 forks, 8 replay batches / 80 duplicate deliveries), totals matched the independent 200 ms reference meter within every pre-declared bound: CPU Δ0.49 s (allowed 4.21 s including tail allowance), network Δ0 B RX and Δ0 B TX, memory Δ0.52% (allowed 2%); all 14 checks passed. The dedupe-off negative control **failed by double count** as required (+247.1 s CPU, +50,403,280 B TX, +1,103,782,362 B·s memory), and root-in-guest tamper still matched the reference (0 ns CPU diff, 0 B net diff, 0.67% memory diff). Known-load errors vs reference: CPU 0.000%, network 0.000%, memory 0.103%. Full tables and raw reports: [`docs/results.md`](./docs/results.md).
+> **Status:** C0–C7 implemented and measured on the live virtax lab (29 Dec 2026 UTC); C8 clean-checkout replay, screenshots and video are complete and public — hackathon hand-in confirmation is being recorded in [`docs/submission.md`](./docs/submission.md). Evidence: [screenshots](./docs/screenshots/README.md), [results](./docs/results.md), [day-one findings](./docs/day1-findings.md).
+> **Measured headline:** in the 50-cycle seed-42 torture run (4 agent kills, 9 collector restarts, 8 hibernate/wake transitions, 2 forks via capture + create-from-point, 8 replay batches / 80 duplicate deliveries), totals matched the independent 200 ms reference meter within every pre-declared bound: CPU Δ0.49 s (allowed 4.21 s including tail allowance), network Δ0 B RX and Δ0 B TX, memory Δ0.52% (allowed 2%); all 14 checks passed. The dedupe-off negative control **failed by double count** as required (+247.1 s CPU, +50,403,280 B TX, +1,103,782,362 B·s memory), and root-in-guest tamper still matched the reference (0 ns CPU diff, 0 B net diff, 0.67% memory diff). **Independent known-load checks:** 60 s wall CPU loop delivered 53.31 s of guest `/proc/stat` busy time (vCPU steal) vs 53.68 s measured by both meter and reference (0.694%); 64 MiB known payload matched 67,205,100 B tap TX = payload + 0.143% framing; memory 0.103% vs reference. Agreement with the reference is 0.000% on CPU/network because it reads the same host counters; the independent guest/payload measurements are the ground-truth cross-check. Full tables and raw reports: [`docs/results.md`](./docs/results.md).
 
 `virtax-meter` measures what each machine on a virtax worker actually consumed — CPU time, memory over time, network bytes, running time and hibernated time — and serves the totals through a small API and CLI.
 
@@ -165,11 +165,12 @@ These rules are the core of the project and live in `meter-core` as pure functio
 
 - Memory is a gauge, sampled every 5 s. The collector integrates it with the **trapezoid rule** between consecutive accepted samples.
 - If the gap between accepted samples exceeds `max_gap` (15 s = 3 intervals), integrate only up to `max_gap` and record the remainder as `unobserved_ms`; never extrapolate across a blind spot.
-- A `state_lost` sample still carries valid memory-gauge endpoints. When both the previous and current observed states are `Running`, the clamped trapezoid is integrated across that short crash gap while CPU/net counters rebaseline with zero delta.
+- **Memory across a `state_lost` gap is an estimate, not a measurement of the gap.** A `state_lost` sample carries valid memory-gauge endpoints; when both the previous and current observed states are `Running`, the clamped trapezoid is integrated across that short crash gap while CPU/net counters rebaseline with zero delta. This integration was added after the initial implementation failed the pre-declared C7 memory tolerance, and the change was disclosed rather than hidden. Longer gaps are clamped at `max_gap` and reported as unobserved.
 
-**Fork**
+**Fork (via capture → point ready → disk copy → create from point)**
 
-- A fork is a new machine ID → no baselines, everything starts at zero. The parent continues unaffected.
+- virtax `0.1.25` has no native `vx machine fork` command. This project and its tests use the equivalent path: `vx machine capture` creates a point, `vx disk copy` copies the frozen boot disk, and `vx machine create --point` creates the child with an explicit `--net`.
+- A fork child is a new machine ID → no baselines, everything starts at zero. The parent continues unaffected.
 - Shared copy-on-write pages are split fairly by **PSS**; if PSS is unavailable we fall back to RSS and state that forks can double-count shared pages.
 
 **State intervals**
@@ -353,7 +354,19 @@ Both languages fit this workload well; this is not a case where one is technical
 
 Build on the Linux worker itself (x86-64) — no cross-compilation headaches. If targeting musl later, add it as a stretch only.
 
-### Quick start (collector, agent and usage CLI)
+### Quick start — one command from a clean checkout
+
+On the x86-64 Linux worker, with virtax installed, `/dev/kvm` available, and `vx` configured (`source ~/virtax-one/env.sh`):
+
+```bash
+source ~/virtax-one/env.sh
+cargo build --release
+./scripts/quickstart.sh
+```
+
+`scripts/quickstart.sh` creates a disposable network and two Alpine machines, starts a fresh collector database and host-side agent, runs a 4 s CPU + 8 MiB network load, prints `virtax-meter usage <id> --json` before and after showing the totals rise, and removes the disposable resources on exit via a trap. It requires `VIRTAX_API` and `VIRTAX_API_KEY` from the environment file and `sudo` for the host agent. Add `--torture` to also run the full C7 positive 50-cycle torture, the dedupe-off negative control, and the root-in-guest tamper test. Clean-checkout replay output from the worker is saved in [`docs/results/quickstart-clean.log`](./docs/results/quickstart-clean.log).
+
+### Manual quick start (collector, agent and usage CLI)
 
 ```bash
 # Build (on the Linux worker)
@@ -362,9 +375,13 @@ cargo build --release
 # Terminal 1 — collector
 ./target/release/virtax-meter collector --db ./meter.db --listen 127.0.0.1:9090
 
-# Terminal 2 — agent (needs read access to host /proc and /sys)
-sudo ./target/release/virtax-meter agent \
-  --collector http://127.0.0.1:9090 --worker-id worker-1 --interval 5s
+# Terminal 2 — agent (needs host /proc + /sys and worker journal access;
+# VIRTAX_API / VIRTAX_API_KEY must be preserved by sudo)
+sudo --preserve-env=VIRTAX_API,VIRTAX_API_KEY,PATH \
+  ./target/release/virtax-meter agent \
+  --collector http://127.0.0.1:9090 --worker-id worker-1 --interval 5s \
+  --state-dir /var/lib/virtax-meter/agent --vx-bin "$(command -v vx)" \
+  --journal-unit virtax-worker
 
 # Terminal 3 — query
 ./target/release/virtax-meter usage <machine-id>
@@ -430,7 +447,8 @@ All thresholds below were fixed and committed before the runs ([`docs/results/to
 Being explicit about this is part of the success criteria. This list includes the measured limits from C5 and C7.
 
 - **Memory means host-attributed resident memory, not guest "used" memory.** PSS counts shared pages proportionally; VMM overhead and page cache are included; swapped/ballooned pages are not resident. Good for chargeback, not a guest-internal memory report.
-- **Sub-5 s memory spikes can be missed** and memory integration is sampled, not exact. CPU and network counters are cumulative, so between samples they are exact; only the tail on process/hibernate/crash is lost (≤ ≈ 5 s per event at the default 5 s tick, itemised in `losses`). The C7 proof ran at a 250 ms agent tick and 200 ms reference to expose and bound failures; production defaults remain 5 s unless configured faster.
+- **Sub-5 s memory spikes can be missed** and memory integration is sampled, not exact. CPU and network counters are cumulative, so between accepted samples they are exact while the process/tap identity is unchanged; the tail on a process/tap replacement or a short crash is bounded and itemised in `losses` (≤ ≈ 5 s per event at the default 5 s tick; the C7 torture's longest loss row was 753 ms). The C7 proof ran at a 250 ms agent tick and 200 ms reference to expose and bound failures; production defaults remain 5 s unless configured faster.
+- **A long agent outage loses CPU/network usage during the outage (documented, not recovered).** After an unclean agent stop (`SIGKILL` or host reboot) the agent marks its next sample `state_lost`; the collector rebaselines existing CPU/net counters with zero delta and records the full unobserved window plus one sample interval in a `lost_agent_state` loss row. It never invents or recovers the unseen CPU/network delta, so a multi-minute outage shows that window as lost. Memory integration is clamped at `max_gap` as below. The C7 proof only injected sub-second agent crashes (max 753 ms); a 10-minute outage was not part of the measured proof.
 - **Memory across crashes vs transitions.** A `state_lost` sample still supplies valid memory endpoints; `Running → Running` gaps are integrated up to `max_gap` while counters rebaseline. `Running ↔ Hibernated` and `Running ↔ Unknown` transition intervals are not integrated and log bounded `hibernate_gap`/`memory_gap` rows (≤ one sample interval × RSS). In the seed-42 torture run memory error was 0.52% (allowed 2%) and max loss row 753 ms.
 - **State transitions come from per-sample `vx machine list --json` polling, not the SDK event stream.** The phase is read at each agent sample tick (default 5 s), so transition timing is bounded by the sample interval: C5 measured hibernate poll latency 1,672–4,043 ms and wake 4,736–4,783 ms at a 5 s tick; C7 seed-42 measured max poll 432 ms across 8 transitions at a 250 ms tick. A transition is never overlapped or fabricated; if observations are missing for more than `max_gap` (default 15 s), the uncertain remainder is `unobserved_ms`. The SDK event stream remains the production hardening path for lower latency.
 - **Wake-race anomalies are surfaced, not hidden.** During wake a new VMM PID/tap can appear before `vx machine list` reports `running`; the ledger counts the real counter rise and logs `counter_rose_while_hibernated`. The torture check accepts one only if a `running` state event follows within the poll bound; seed-42 had 4 such resolved races and 0 unexplained rises.
@@ -442,7 +460,7 @@ Being explicit about this is part of the success criteria. This list includes th
 - **No auth/TLS in the default deployment** beyond a shared bearer token; collector is meant for localhost/private network.
 - **Host vCPU steal affects wall-clock load tests.** In the C7 CPU known-load, a 60 s wall busy loop delivered 53.31 s of guest CPU (88.85%) on the shared GCP host; meter and reference both measured 53.68 s of VMM CPU (0.000% difference) and agreed with guest `/proc/stat` within 0.69%. Known-load numbers are from one 1 vCPU / 1 GiB machine; other shapes are not measured.
 - **Out of scope:** dashboards, pricing, invoices, historical retention/compaction policy; disk I/O and live move remain unimplemented stretch goals.
-- **Not done / does not work (as of C7):** disk I/O and live move; multi-worker, wake-on-another-server and live move are untested (single worker only). The root test scripts (`scripts/known_load.sh`, `scripts/torture.sh`) and reference meter are proof tools, not a packaged redundant production service. C8 remains: clean-checkout README quick-start replay, public repo, required screenshots/video, and hackathon submission. The root-in-guest tamper test proves guests cannot corrupt host counters; it is not a DoS or host-compromise defense.
+- **Not done / does not work (final C8):** disk I/O and live move; multi-worker, wake-on-another-server and live move are untested (single worker only); CPU/network usage during a long agent outage is recorded as lost rather than recovered (see above); a default-5 s 50-cycle torture repeat and an independent 1 GiB network test were not run (the C7 proof used a 250 ms tick and a 64 MiB payload; C5 validated default-5 s state timing). The root test scripts (`scripts/known_load.sh`, `scripts/torture.sh`) and reference meter are proof tools, not a packaged redundant production service. The root-in-guest tamper test proves guests cannot corrupt host counters; it is not a DoS or host-compromise defense.
 
 ---
 
@@ -457,22 +475,36 @@ Being explicit about this is part of the success criteria. This list includes th
 
 ## 10. Hackathon submission
 
-- **Public repo:** this repository (make public before submitting).
+- **Public repo:** <https://github.com/mdsraihaniqbal1999/virtax-hostmeter> (public).
 - **README:** this file (what it does, how to run it, what is new, results, limits).
-- **Results table:** above, filled from the 30 Dec run, raw torture log committed under `docs/`.
-- **Video:** ≤ 3 minutes, screen recording, script:
+- **Results table:** above and in [`docs/results.md`](./docs/results.md), copied from raw reports under [`docs/results/`](./docs/results/); independent reference reports and raw logs are committed.
+- **Screenshots:** curated evidence in [`docs/screenshots/`](./docs/screenshots/README.md), linked from this README and rendered from the recorded raw command outputs (text logs remain the primary evidence).
+- **Video (2:54):** [GitHub release asset MP4](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/download/demo-v1/virtax-meter-demo.mp4) ([release page](https://github.com/mdsraihaniqbal1999/virtax-hostmeter/releases/tag/demo-v1)); chapters, commands shown and source evidence in [`docs/results/video.md`](./docs/results/video.md).
+- **Submission:** hand-in in progress at <https://virtax.dev/hackathon/submit/>; confirmation will be saved in [`docs/submission.md`](./docs/submission.md).
+- **Video contents (actual 2:54):**
 
-| Time | Show |
+| Time | Chapter |
 |---|---|
-| 0:00–0:20 | The problem in two sentences |
-| 0:20–0:40 | Architecture diagram and what runs where (host-side, no guest agent) |
-| 0:40–1:15 | CPU and network load on a machine, usage climbing |
-| 1:15–1:45 | Hibernate and wake: hibernated time counted separately, totals continue |
-| 1:45–2:05 | Fork starts at zero; root inside the machine cannot hide usage |
-| 2:05–2:35 | Kill and restart the agent; torture test, including duplicate protection off run that fails |
-| 2:35–3:00 | Measured error, what does not work, repo link |
+| 0:00–0:12 | What virtax-meter measures: host-side, no guest agent |
+| 0:12–0:26 | The gap: virtax reports what machines were given, not what they used |
+| 0:26–0:42 | Architecture: host agent → SQLite ledger → API/CLI |
+| 0:42–1:02 | Day-one findings: mapping, direction, memory, generations, fork method |
+| 1:02–1:22 | Live quickstart run: CPU, network and running-time totals rising |
+| 1:22–1:36 | 10 hibernate/wake rounds at default 5 s |
+| 1:36–1:50 | Fork isolation, root-in-guest tamper, duplicate protection |
+| 1:50–2:13 | 50-cycle torture PASS and dedupe-off negative control FAIL as designed |
+| 2:13–2:39 | Independent known-load checks and honest limits |
+| 2:39–2:55 | Limits, quickstart commands, public repo |
 
 - **Submit:** through virtax.dev/hackathon/submit. Official deadline 2 Jan 23:59 CET (3 Jan 04:29 IST); internal submit target 31 Dec.
 - **Prep checklist:** register team on the hackathon page; join `#virtax-hackathon` on the boxd Discord and star `boxd-sh/virtax`; x86-64 Linux server with `/dev/kvm` and kernel 6.17+ (`ls -l /dev/kvm`, `uname -r`); install virtax with the one-server guide; `vx node list` shows the server.
+
+**Evidence preview:** [screenshots index](./docs/screenshots/README.md) · [measured results](./docs/results.md) · [day-one findings](./docs/day1-findings.md)
+
+![Live usage](docs/screenshots/08-c6-live-usage.png)
+
+![50-cycle torture PASS](docs/screenshots/13-c7-torture-pass.png)
+
+![Dedupe-off negative control FAIL as designed](docs/screenshots/14-c7-negctl-fail.png)
 
 Day-by-day build plan and the cross-testing matrix are in [`plan.md`](./plan.md). Ordered commands, file paths and verification gates are in [`RUNBOOK.md`](./RUNBOOK.md).

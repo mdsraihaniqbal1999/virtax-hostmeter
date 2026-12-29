@@ -1,0 +1,58 @@
+waiting for 3 accepted samples: ok (samples=3)
+== agent log (ticks + spool) ==
+agent: state=/home/ubuntu/vm-run/c8-demo/agent/state.json status=fresh epoch=1798539610067 spool=/home/ubuntu/vm-run/c8-demo/agent/spool.ndjson
+agent: tick epoch=1798539610067 machines=3 spare=[1218, 61032] unmapped_pids=[] unmapped_taps=[]
+agent: tick epoch=1798539610067 machines=3 spare=[1218, 61032] unmapped_pids=[] unmapped_taps=[]
+agent: tick epoch=1798539610067 machines=3 spare=[1218, 61032] unmapped_pids=[] unmapped_taps=[]
+== agent state.json (selected fields) ==
+{
+  "epoch": 1798539610067,
+  "clean_shutdown": false
+}
+== usage BEFORE load (human) ==
+machine: mch_9eb5857f020203808e05
+cpu_ns: 10000000
+memory_byte_seconds: 658036736
+net_rx_bytes: 0
+net_tx_bytes: 0
+running_ms: 9883
+hibernated_ms: 0
+unobserved_ms: 0
+max_lost_ms: 5000
+samples_accepted: 3
+updated_at_ms: 1798539620335
+== running 4 s CPU + 8 MiB M1->M2 load ==
+load complete
+== usage AFTER load (human) ==
+machine: mch_9eb5857f020203808e05
+cpu_ns: 3740000000
+memory_byte_seconds: 1645195293
+net_rx_bytes: 17812
+net_tx_bytes: 8419258
+running_ms: 24905
+hibernated_ms: 0
+unobserved_ms: 0
+max_lost_ms: 5000
+samples_accepted: 6
+updated_at_ms: 1798539635357
+== usage AFTER load (--json) ==
+{
+  "machine_id": "mch_9eb5857f020203808e05",
+  "cpu_ns": 3740000000,
+  "memory_byte_seconds": 1645195293,
+  "net_rx_bytes": 17812,
+  "net_tx_bytes": 8419258,
+  "running_ms": 24905,
+  "hibernated_ms": 0,
+  "unobserved_ms": 0,
+  "max_lost_ms": 5000,
+  "samples_accepted": 6,
+  "updated_at_ms": 1798539635357
+}
+== curl API for the same machine ==
+{"machine_id":"mch_9eb5857f020203808e05","cpu_ns":3740000000,"memory_byte_seconds":1645195293,"net_rx_bytes":17812,"net_tx_bytes":8419258,"running_ms":24905,"hibernated_ms":0,"unobserved_ms":0,"max_lost_ms":5000,"samples_accepted":6,"updated_at_ms":1798539635357}
+== agent log after load ==
+agent: tick epoch=1798539610067 machines=3 spare=[1218, 61032] unmapped_pids=[] unmapped_taps=[]
+agent: tick epoch=1798539610067 machines=3 spare=[1218, 61032] unmapped_pids=[] unmapped_taps=[]
+agent: tick epoch=1798539610067 machines=3 spare=[1218, 61032] unmapped_pids=[] unmapped_taps=[]
+agent: tick epoch=1798539610067 machines=3 spare=[1218, 61032] unmapped_pids=[] unmapped_taps=[]
